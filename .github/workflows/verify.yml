@@ -1,0 +1,68 @@
+name: OpenCodeX verification
+run-name: "OpenCodeX PR #${{ github.event.number || 'self-test' }}"
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify.yml', '.github/opencodex/**']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+concurrency:
+  group: verify-${{ github.event.number || 'self-test' }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.event_name == 'pull_request'
+    name: Check issue and changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      issue: ${{ steps.plan.outputs.issue }}
+      blob: ${{ steps.plan.outputs.blob }}
+      sha: ${{ steps.plan.outputs.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/opencodex/verify.py prepare
+
+  test:
+    needs: prepare
+    name: "Test issue #${{ needs.prepare.outputs.issue }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - run: docker pull python:3.12-bookworm
+      - name: Run challenge tests
+        env:
+          ISSUE: ${{ needs.prepare.outputs.issue }}
+          BLOB: ${{ needs.prepare.outputs.blob }}
+          HEAD_SHA: ${{ needs.prepare.outputs.sha }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: python3 .github/opencodex/verify.py test
+
+  smoke:
+    if: github.event_name == 'push'
+    name: Check C and Python containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker pull python:3.12-bookworm
+      - run: python3 .github/opencodex/verify.py smoke
