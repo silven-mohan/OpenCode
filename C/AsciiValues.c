@@ -6,8 +6,7 @@
 int main()
 {
 	int i;
-	// system("cls");
-	for(i=1;i<255;i++)
+	for(i=33;i<126;i++)
 	{
 		printf("%d: %c\n", i, i);	
 	}
