@@ -114,9 +114,11 @@ def test(issue, data, runner=run_case):
             code, output = runner(folder,c,value)
             label = "Input " + (value.replace("\n", " ") or "(none)")
             require(code not in (124,137), label + " took too long. Check your loops.")
-            require(code == 0, label + " — the program could not build or finish. Run it locally and check for errors.")
-            if issue in (2,3):
-                require(re.search(r"\b" + re.escape(value) + r"\b", output, re.I), label + " — include the input in your answer.")
+            # Some programs use exit(1) to signal a rejected input. Never accept a crash.
+            rejected = (kind == "invalid" and code == 1 and
+                        not re.search(r"Traceback \(most recent call last\)|fatal error:|: error:", output))
+            require(code == 0 or rejected,
+                    label + " — the program could not build or finish. Run it locally and check for errors.")
             require(correct(kind,expected,output), f"{label} — expected {kind} {expected}. Check your output.")
             count += 1
             print(f"Passed test {count}. {label}")

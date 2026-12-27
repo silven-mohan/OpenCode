@@ -14,12 +14,66 @@ FILES = {
 }
 
 
-def numbers(text):
-    return [int(x) for x in re.findall(r"-?\d+", text)]
-
-
 def answer(text):
-    return re.split(r"[:=]", text)[-1].strip()
+    """Ignore prompts, but keep multi-line results and punctuation like ':)'."""
+    return re.split(r":(?![()])|=>?", text)[-1].strip()
+
+
+def list_result(text, expected):
+    # Accept Python lists, tuples, plain lines or comma-separated output.
+    result = answer(text)
+    groups = re.findall(r"\[([^\[\]]*)\]", result)
+    if groups and result.endswith("]"):
+        result = groups[-1]
+    else:
+        result = re.split(r"\b(?:are|is)\b|->", result)[-1].strip()
+    if not expected:
+        return (result in ("()", "{}", "none", "nil", "empty", "empty list", "no elements")
+                or (not result and (bool(groups) or text.endswith(":")))
+                or bool(re.fullmatch(r"no (?:prime(?: numbers)?s?|items|elements|numbers)(?: found)?[.!]?", result)))
+    # Do not split decimals into two independent answers.
+    if re.search(r"\d\.\d", result):
+        return False
+    values = re.findall(r"-?\d+", result)
+    return (all(len(x) <= 16 for x in values)
+            and [int(x) for x in values] == expected)
+
+
+def ascii_table(text):
+    rows = []
+    for line in text.splitlines():
+        line = line.lstrip()
+        if not re.match(r"\d", line):
+            continue
+        pair = re.fullmatch(r"(\d{1,3})(?:[ \t]*(?:->|=>|:|=|\||-)[ \t]*|[ \t]+)(.)[ \t]*", line)
+        if not pair or int(pair[1]) != ord(pair[2]):
+            return False
+        rows.append(int(pair[1]))
+    return rows in (list(range(33, 127)), list(range(32, 127)))
+
+
+def classification(kind, expected, text):
+    tail = answer(text).rpartition("\n")[2]
+    if tail in ("0", "1"):
+        return bool(int(tail)) == expected
+    # Consume complete negative phrases first, so "not valid" isn't also "valid".
+    term = {
+        "luhn": r"valid|pass(?:es|ed)?",
+        "prime": r"prime",
+        "palindrome": r"palindrom(?:e|ic)",
+        "armstrong": r"armstrong|narcissistic",
+    }[kind]
+    negation = r"(?:not|non|isn['’]?t|doesn['’]?t|does not)[\s-]*(?:(?:a|an)\s+)?"
+    negative = rf"\b(?:no|false|{negation}(?:{term})"
+    if kind == "prime":
+        negative += r"|neither (?:a )?prime nor (?:a )?composite|composite|neither"
+    if kind == "luhn":
+        negative += r"|invalid|fail(?:s|ed)?"
+    remainder, count = re.subn(negative + r")\b", " ", tail)
+    positive = re.search(rf"\b(?:yes|true|{term})\b", remainder)
+    if expected:
+        return bool(positive) and not count
+    return bool(count) and not positive
 
 
 def correct(kind, expected, text):
@@ -27,38 +81,32 @@ def correct(kind, expected, text):
     if not s:
         return False
     if kind == "invalid":
-        return bool(re.search(r"\b(invalid|error|must|enter a valid|not valid|positive only|please enter)\b", s))
+        # Ignore an initial prompt when the program also printed an answer.
+        if ":" in s and not re.search(r"\b(?:invalid|error)\b", s):
+            s = answer(s) or s
+        return bool(re.search(
+            r"\b(?:invalid|error|must be|must have|must contain|enter a valid|not (?:a |an )?"
+            r"(?:valid|integer|number|date|possible|allowed)|positive (?:numbers? )?only|"
+            r"please enter (?:a |an )?(?:positive|non[- ]?negative|integer|whole)|"
+            r"cannot be negative|can't be negative|out of range|wrong (?:input|date|size|length)|"
+            r"does not exist|negative \w+ (?:is |are )?not allowed|digits only|integers only)\b", s))
     if kind == "list":
-        lists = re.findall(r"\[([^\[\]]*)\]", s)
-        result = lists[-1] if lists else answer(s)
-        return (numbers(result) == expected and bool(expected or lists or "none" in s or "no prime" in s or s.endswith(":")))
+        return list_result(s, expected)
     if kind == "number":
-        return bool(re.search(r"(?<![\d.\-])" + str(expected) + r"(?:\.0+)?\s*[.!]?$", s))
+        # Accept "10", "5C2 = 10.0" and "There are 10 combinations".
+        match = re.search(r"(?<![\d.\-])(\d{1,12})(?:\.0+)?(?:\s+(?:ways?|combinations?))?[.!]?$", s)
+        return bool(match) and int(match[1]) == expected
     if kind == "temp":
-        values = re.findall(r"-?\d+(?:\.\d+)?", s)
+        values = re.findall(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?", s)
         return bool(values) and abs(float(values[-1]) - expected) < 0.02
     if kind == "ascii":
-        pairs = re.findall(r"^[ \t]*(\d+)[ \t]*(?::|=|->)[ \t]*(.)[ \t]*$", text, re.M)
-        # Accept the printable ASCII range with or without a literal space at 32.
-        return ([int(n) for n, _ in pairs] in [list(range(33, 127)), list(range(32, 127))]
-                and all(ord(ch) == int(n) for n, ch in pairs)
-                and not re.search(r"(?m)^\s*(?:12[7-9]|1[3-9]\d|2\d\d)\s*[:=]", text))
+        return ascii_table(text)
     if kind == "word":
-        words = re.findall(r"\b(?:odd|even|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",answer(s))
-        return words == [expected] and not re.search(r"\bnot\s+" + expected + r"\b", s)
-    if kind == "luhn":
-        bad = bool(re.search(r"\b(fails?|invalid|does not pass|not valid|false)\b", s))
-        good = bool(re.search(r"\b(pass(?:es)?|valid|true)\b", s))
-        return good and not bad if expected else bad
-    # A positive and a negative classification must not both be present.
-    tail = answer(s)
-    if kind == "prime" and re.search(r"\b(composite|neither)\b", tail):
-        return not expected
-    negative = bool(re.search(r"\b(not|non|isn['’]t|false|no)\b", tail))
-    positive = bool(re.search(r"\b(" + kind + r"|true|yes)\b", tail))
-    if expected:
-        return positive and not negative
-    return negative and (positive or bool(re.search(r"\b(false|no)\b", tail)))
+        tail = answer(s)
+        words = re.findall(r"\b(?:odd|even|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b", tail)
+        return (bool(words) and all(word in (expected, expected[:3]) for word in words)
+                and not re.search(r"\b(?:not|isn['’]?t|never|non)\b", tail))
+    return classification(kind, expected, s)
 
 
 def cases(issue):
@@ -83,7 +131,7 @@ def cases(issue):
             yield s, "invalid", "invalid input"
     elif issue == 6:
         for unit, n, want in [("A1",0,273.15), ("A2",300,26.85), ("B1",212,100),
-                              ("B2",100,212), ("C1",273.15,32), ("C2",32,273.15), ("B1",-40,-40)]:
+                              ("B2",100,212), ("C1",273.15,32), ("C2",212,373.15), ("B1",-40,-40)]:
             yield f"{unit[0]}\n{unit[1]}\n{n}\nN", "temp", want
     elif issue == 7:
         yield "", "ascii", "printable ASCII in order, for example 65: A"

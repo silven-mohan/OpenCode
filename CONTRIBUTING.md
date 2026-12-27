@@ -29,16 +29,20 @@ The browser code only links the PR to your browser. It is public in the PR sourc
 
 ### What to test
 
-Keep the program's original input order. Print a clear result and exit normally, including for invalid input. Use English answers, e.g. `Invalid input`. Compile C as C17 with GCC. Use Python 3 with the standard library. Tests run without network access and stop after five seconds per input.
+Keep the program's original input order. Print a clear result in English. Prompts are fine. You can use your own wording, capitalization and spacing. For yes/no checks, a short answer such as `Yes`, `False` or `Not a palindrome` is enough. Lists can use brackets, commas, spaces or separate lines. Keep the values in the requested order.
+
+On valid input, finish successfully. For invalid input, print a clear message such as `Invalid input` and exit with status 0 or 1. A crash or Python traceback still fails.
+
+Compile C as C17 with GCC. Use Python 3 with the standard library. Tests run without network access and stop after five seconds per input.
 
 | Issue | Goal |
 | --- | --- |
 | #1 | Identify Armstrong numbers, including zero and six-digit numbers. |
-| #2 | Tell whether a nonnegative integer is a palindrome. Print the number and the result. |
-| #3 | Check a word ignoring case. Print the word and the result. |
-| #4 | Read day, year and full English month name. Print the weekday or report an invalid date, including leap years. |
+| #2 | Tell whether a nonnegative integer is a palindrome. |
+| #3 | Check a word ignoring case. |
+| #4 | Read day, year and full English month name. Print the weekday (full name or first three letters) or report an invalid date, including leap years. |
 | #5 | Check a 16-digit number with Luhn's algorithm. Print valid or invalid. Reject letters and short inputs. |
-| #6 | Support all six menu conversions. Print the converted value to two decimal places. Allow N to exit. |
+| #6 | Support all six menu conversions. Print the converted value. Two decimal places are enough. Allow N to exit. |
 | #7 | Print the printable ASCII characters in order, one per line like `65: A`. Include codes 33–126. Space (32) is optional. |
 | #8 | Identify prime numbers. One is not prime. Two is prime. |
 | #9 | Print even or odd, including zero and negative integers. |
