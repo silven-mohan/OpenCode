@@ -1,21 +1,30 @@
-# OpenCodeX for Vercel
+# OpenCodeX
 
-This is the complete Vercel edition of OpenCodeX with Google Forms. It includes all nine course levels, Byte, GitHub screenshots, Quick Checks, the issue board and PR verification, badges, certificate PDF and image export, LinkedIn sharing, contributor heart, feedback and legal pages.
+OpenCodeX helps beginners make a first open-source contribution. Byte guides learners through short explanations, interactive Git exercises and a real pull request to [OpenCode](https://github.com/silven-mohan/OpenCode).
 
-## Deploy
+| Level | What learners practise |
+| --- | --- |
+| 1. Open Source | Identify software freedoms and classify projects |
+| 2. Git & Version Control | Trace edits from a working directory to GitHub |
+| 3. Git Setup | Install and configure Git |
+| 4. Basic Git Commands | Stage, commit, inspect and undo edits |
+| 5. GitHub Fundamentals | Publish and synchronize a portfolio |
+| 6. Branching & Merging | Combine features and resolve a conflict |
+| 7. GitHub Collaboration | Fix a link and open a practice PR |
+| 8. Your First GitHub Task | Claim an issue and verify a real fix |
+| 9. LinkedIn | Explain and share the contribution |
 
-1. Extract the ZIP. Open the folder containing `package.json` and `vercel.json`.
-2. Put its contents in a new Git repository and import it into Vercel. Select **Other** as the framework preset. Use the directory containing `vercel.json` as the project root. The included configuration runs `npm run build` and serves `dist`.
-3. Choose Node.js 24 and deploy. The site is static. No database, server functions or API keys are required.
-4. Open `/contributors/` and click **Finish** to check the form. If you use a custom domain, set the optional Vercel variable `SITE_URL` to its origin (for example, `https://learn.example.org`) and redeploy. Otherwise the build uses Vercel’s production domain for the course links and SEO metadata.
+Quick Checks unlock badges. Level 8 requires verified work. The certificate supports local PDF and PNG export and a LinkedIn sharing flow. The contributor heart recognizes public contributors.
 
-## Feedback
+### Inside the lessons
 
-**Finish** opens the [Google Form](https://forms.gle/rnA7nrcwFiRD2TU2A) in a new tab. The existing `/feedback/` address also has a link to the same form. No course data is added to either link. Manage responses in the form owner’s Google Forms account. To change the destination, update the link in `views/contributors.html`, `views/feedback.html` and `test/site.test.js`.
+![GitHub Code menu shown in the lessons](public/assets/images/github/files.png)
 
-## Local development
+The [GitHub Docs screenshot](https://github.com/github/docs/tree/main/assets/images/help/repository) is by GitHub and its contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Run these commands with Node.js 24 from the project root.
+## Run locally
+
+Use Node.js 24 and npm from the directory containing this README. The site uses HTML, CSS, browser ES modules, SVG, Canvas and Node built-ins. There are no runtime packages.
 
 ```sh
 npm ci
@@ -23,13 +32,28 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:3000. Restart the development server after edits. Run `npm run build` to generate the static site in `dist/`.
+Visit http://localhost:3000 and restart the server after edits. Run `npm run build` to regenerate the static `dist/` directory. See [Testing](docs/TESTING.md) for the optional Chrome suite.
 
-## What stays connected
+## Source layout
 
-- Level 8 and the contributor heart use [silven-mohan/OpenCode](https://github.com/silven-mohan/OpenCode). Issue claiming and challenge tests run in that repository’s GitHub Actions. Its repository history, workflows and secrets stay on GitHub. You do not need a GitHub token for the website. The public API has rate limits. The issue board can fall back to the bundled snapshot.
-- The GitHub repository, issue numbers and validation checks are linked. Keep them together if you later change the practice project.
-- Learner progress and the PR verification code are saved in the browser for each origin. A new Vercel domain starts with fresh progress. Existing learners should finish active contributions and save certificates on the original site first.
-- LinkedIn sharing depends on the receiving device. The fallback provides an image and a caption to copy.
-- The course owner and contact information remain in the credits and legal pages. Review them if someone else runs the deployment.
+- `src/pages/` contains the course shell, contributors, feedback and legal HTML.
+- `src/styles/{base,levels,pages}/` contains shared and page-specific CSS.
+- `src/js/{core,components,levels,services,certificate}/` contains navigation, UI, exercises, storage, GitHub requests and export code.
+- `public/` holds assets, fallback issue data, robots.txt and sitemap.xml.
+- `scripts/`, `tests/` and `docs/` hold build tools, checks and guides.
 
+## Integration and limitations
+
+[Progress](docs/STORAGE.md) stays in localStorage on the current browser profile and origin. Clearing data or switching domains can break the browser link to a PR. Local records are editable and certificates are not tamper-proof credentials.
+
+The [GitHub integration](docs/GITHUB-INTEGRATION.md) uses public reads and the practice repository's Actions workflows. Cached issues may be stale. Verification needs a network connection and available API quota. Native sharing depends on device support. The fallback offers a downloadable image and caption.
+
+**Finish** on the contributors page and [/feedback/](src/pages/feedback.html) open the same [Google Form](https://forms.gle/rnA7nrcwFiRD2TU2A) without prefilling course data. Responses are managed in Google Forms.
+
+## Deployment and development
+
+Set Vercel's project root to this directory, select Other and Node 24, and use the included build and output settings. Set SITE_URL for a custom domain. See [Deployment](docs/DEPLOYMENT.md), [Architecture](docs/ARCHITECTURE.md), [Learning flow](docs/LEARNING-FLOW.md) and [Contributing](CONTRIBUTING.md).
+
+## Credits and licensing
+
+Created by Silven Mohan. The parent OpenCode repository carries an [MIT notice](../LICENSE.md) © 2026 Nakka Silvan Mohan. This directory has no separate software licence. DM Sans is distributed under the [SIL Open Font License](public/assets/fonts/OFL.txt). See [Credits](src/pages/credits.html) for artwork, screenshot attribution and trademarks.

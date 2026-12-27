@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script type="module" src="/loading.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#c7ebff">
+  <title>OpenCodeX — Learn Git, GitHub and Open Source</title>
+  <meta name="description" content="Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="__SITE_ORIGIN__/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenCodeX">
+  <meta property="og:title" content="OpenCodeX — Learn Git, GitHub and Open Source">
+  <meta property="og:description" content="Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.">
+  <meta property="og:url" content="__SITE_ORIGIN__/">
+  <meta property="og:image" content="__SITE_ORIGIN__/opencodex-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="OpenCodeX — Make your first open source contribution with Byte, the red panda.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OpenCodeX — Learn Git, GitHub and Open Source">
+  <meta name="twitter:description" content="Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.">
+  <meta name="twitter:image" content="__SITE_ORIGIN__/opencodex-card.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "url": "__SITE_ORIGIN__/", "name": "OpenCodeX", "inLanguage": "en"}, {"@type": "Course", "url": "__SITE_ORIGIN__/", "name": "Git, GitHub and your first open source contribution", "description": "Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.", "provider": {"@type": "Organization", "name": "OpenCodeX", "url": "__SITE_ORIGIN__/"}, "isAccessibleForFree": true, "inLanguage": "en", "educationalLevel": "Beginner", "teaches": ["Version control", "Git", "GitHub collaboration", "Open source contributions", "Sharing work on LinkedIn"], "image": "__SITE_ORIGIN__/opencodex-card.png"}]}</script>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="700Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="projects.css">
+  <link rel="stylesheet" href="level-two.css">
+  <link rel="stylesheet" href="level-three.css">
+  <link rel="stylesheet" href="level-four.css">
+  <link rel="stylesheet" href="level-eight.css">
+  <link rel="stylesheet" href="finish.css">
+  <link rel="stylesheet" href="/shared.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="spark" viewBox="0 0 11 11"><path fill="currentColor" d="M5 0h1v3h1v1h1v1h3v1H8v1H7v1H6v3H5V8H4V7H3V6H0V5h3V4h1V3h1z"/></symbol>
+    <symbol id="play" viewBox="0 0 18 18"><path fill="currentColor" d="M3 1h3v2h3v2h3v2h3v4h-3v2H9v2H6v2H3z"/></symbol>
+    <symbol id="cross" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="2.2" d="M4 4l12 12M4 16 16 4"/></symbol>
+  </svg>
+  <main id="home">
+    <div class="sky" aria-hidden="true"></div>
+    <header>
+      <a href="#home" class="brand"><img src="mark.svg" alt="" width="44" height="34">OpenCode<span>X</span></a>
+      <a class="exit-lesson" href="#home" hidden aria-label="Exit lesson" title="Exit lesson"><svg aria-hidden="true"><use href="#cross"/></svg></a>
+    </header>
+    <section class="intro" aria-labelledby="headline">
+      <h1 id="headline">Make your first<br><span>open source<svg class="star a" aria-hidden="true"><use href="#spark"/></svg><svg class="star b" aria-hidden="true"><use href="#spark"/></svg></span><br>contribution.</h1>
+      <p>Learn Git and GitHub, fix a real issue, and open your first pull request with step‑by‑step guidance.</p>
+      <div class="actions">
+        <button class="btn primary" data-panel="learn"><svg aria-hidden="true"><use href="#play"/></svg>Start learning</button>
+      </div>
+    </section>
+    <aside class="guide" aria-label="Byte, your interactive guide">
+      <button id="byte" aria-expanded="false" aria-controls="bubble" aria-label="Chat with Byte, the red panda">
+        <img alt="" src="byte-panda.png" width="1254" height="1254" draggable="false">
+      </button>
+      <div id="bubble" hidden>
+        <button class="greeting" data-panel="tour"><strong>Hey, I’m Byte! <svg viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h1v1h1V2h1V1h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/></svg></strong><span>Want a quick tour?</span></button>
+        <button class="close" aria-label="Dismiss greeting"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      </div>
+      <div id="announce" class="sr" role="status"></div>
+    </aside>
+    <section class="lesson" hidden aria-labelledby="topic">
+      <h1 id="topic" tabindex="-1" aria-label="Open Source">
+        <span class="type" aria-hidden="true">Open Source</span>
+        <svg class="star a" aria-hidden="true"><use href="#spark"/></svg>
+        <svg class="star b" aria-hidden="true"><use href="#spark"/></svg>
+      </h1>
+      <div class="conversation">
+        <button class="teacher" aria-label="Replay Byte’s introduction" title="Replay introduction">
+          <img src="byte-panda.png" width="1254" height="1254" alt="" draggable="false">
+        </button>
+        <div class="speech">
+          <div class="speaker">Byte <svg viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h1v1h1V2h1V1h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/></svg>
+          </div>
+          <div id="open-copy">
+          <h2>What is Open Source?</h2>
+          <p>Source code tells a program what to do. An open source license lets anyone use, study, change, and share that code.</p>
+          <ul><li>Software released this way is called <strong>open source software</strong>.</li></ul>
+          <button class="btn primary" data-panel="check">Quick check</button>
+          </div>
+          <div id="git-copy" hidden></div>
+        </div>
+      </div>
+      <section id="issue-board" hidden aria-label="GitHub issues">
+        <div class="board-tools">
+          <a id="issue-repo" target="_blank" rel="noopener noreferrer"></a>
+          <button id="refresh-board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 4v6h-6M20 9a8.5 8.5 0 1 0 .2 5"/></svg>Refresh</button>
+        </div>
+        <div class="board-filters">
+          <label class="issue-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="issue-query" type="search" aria-label="Search issues" placeholder="Search by title, file or number"></label>
+          <select id="issue-filter" aria-label="Filter issues">
+            <option value="available">Available</option>
+            <option value="claimed">Claimed</option>
+          </select>
+          <button id="my-contribution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0V9a4 4 0 0 0-4-4h-2m3-3-3 3 3 3"/></svg>My contribution</button>
+        </div>
+        <div id="issue-notice" role="status"></div>
+        <div id="issue-rows"></div>
+      </section>
+    </section>
+  </main>
+  <section id="certificate" hidden aria-label="Course certificate">
+    <div class="cert-controls">
+      <a href="#linkedin">Back to LinkedIn</a>
+      <button id="edit-card">Edit details</button>
+      <button type="button" id="share-card" title="Post on LinkedIn" aria-label="Post on LinkedIn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.33 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.1 20.45H3.55V8.99H7.1zM22.22 0H1.77A1.76 1.76 0 0 0 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45A1.77 1.77 0 0 0 24 22.27V1.73C24 .78 23.2 0 22.22 0Z"/></svg>
+      </button>
+      <button id="download-card" class="btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download PDF</button>
+      <a class="btn primary" href="/contributors/">Continue</a>
+    </div>
+    <p id="download-note" role="status"></p>
+    <p class="progress-note" hidden></p>
+    <div class="paper-wrap">
+      <article class="paper">
+        <div class="trim" aria-hidden="true"></div>
+        <div class="cert-brand"><img src="mark.svg" alt="">OpenCode<span>X</span></div>
+        <h1 tabindex="-1">Certificate of Completion</h1>
+        <p class="presented">Presented to</p>
+        <h2 dir="auto"></h2>
+        <p class="milestone"></p>
+        <ol class="earned"></ol>
+        <div class="cert-footer"><span></span><a target="_blank" rel="noopener noreferrer"></a><a target="_blank" rel="noopener noreferrer"></a></div>
+      </article>
+    </div>
+  </section>
+  <dialog aria-labelledby="panelTitle">
+    <button class="close" aria-label="Close window"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <div id="panel"></div>
+  </dialog>
+  <template id="level-one-award">
+    <div class="award">
+      <svg class="medal" viewBox="0 0 200 210" aria-hidden="true">
+        <defs>
+          <linearGradient id="rim" x2=".4" y2="1">
+            <stop stop-color="#e1f7ff"/><stop offset=".36" stop-color="#76baff"/>
+            <stop offset=".59" stop-color="#edfaff"/><stop offset="1" stop-color="#438ef3"/>
+          </linearGradient>
+          <linearGradient id="enamel" x1=".3" x2=".7" y2="1">
+            <stop stop-color="#388bff"/><stop offset=".52" stop-color="#1559ef"/>
+            <stop offset="1" stop-color="#0a2a89"/>
+          </linearGradient>
+          <linearGradient id="gold" x2=".35" y2="1">
+            <stop stop-color="#fff7b8"/><stop offset="1" stop-color="#ffb637"/>
+          </linearGradient>
+          <linearGradient id="shine">
+            <stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white" stop-opacity=".52"/>
+            <stop offset="1" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+          <path id="shape" d="M91 9Q100 4 109 9L177 47Q185 52 185 62V139Q185 149 176 154L109 192Q100 197 91 192L24 154Q15 149 15 139V62Q15 52 23 47Z"/>
+          <clipPath id="cut"><use href="#shape"/></clipPath>
+        </defs>
+        <use href="#shape" transform="translate(0 6)" fill="#0a317b" stroke="#092150" stroke-width="5"/>
+        <use href="#shape" fill="url(#rim)" stroke="#0a2c6f" stroke-width="4"/>
+        <use href="#shape" transform="translate(9 9) scale(.91)" fill="url(#enamel)" stroke="#103991" stroke-width="3"/>
+        <use href="#shape" transform="translate(14 14) scale(.86)" fill="none" stroke="#bfe9ff" stroke-opacity=".65" stroke-width="1.7"/>
+        <path d="M100 21 171 62 100 138 29 62Z" fill="#68caff" opacity=".13"/>
+        <path d="M100 21V138L29 62Z" fill="#c6efff" opacity=".12"/>
+        <g stroke-linecap="square" stroke-width="11" fill="none" stroke-linejoin="miter">
+          <path id="code" d="M69 75 49 95 69 115M131 75 151 95 131 115M109 66 91 124"/>
+          <use href="#code" stroke="#092e9e" transform="translate(0 4)"/>
+          <use href="#code" stroke="white"/>
+        </g>
+        <path d="M68 150h13m38 0h13" stroke="#94bdff" stroke-width="2"/>
+        <path d="M100 137 104 146 115 147 107 154 109 164 100 159 91 164 93 154 85 147 96 146Z" fill="url(#gold)" stroke="#103274" stroke-linejoin="round" stroke-width="2"/>
+        <g clip-path="url(#cut)"><rect class="reflection" width="76" x="-110" y="0" height="200" fill="url(#shine)"/></g>
+      </svg>
+      <div class="award-copy">
+        <p class="award-label">Badge earned</p>
+        <h2 id="panelTitle" tabindex="-1">Level 1 complete</h2>
+        <p>You earned the <strong>Open Source Foundations</strong> badge by identifying all three open source projects.</p>
+      </div>
+    </div>
+  </template>
+<footer class="site-links"><nav aria-label="Site information"><a href="/contributors/">Contributors</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/storage/">Cookies & storage</a><a href="/credits/">Credits</a></nav></footer>
+</body>
+</html>

@@ -2,6 +2,9 @@ node_modules/
 dist/
 .env
 .env.*
-test/
+tests/
 *.log
 dist-test/
+.aws/
+.codex/
+.agents/

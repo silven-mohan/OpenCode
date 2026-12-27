@@ -20,16 +20,33 @@ export function siteOrigin(env) {
 export async function build(origin = siteOrigin(process.env), testing = false) {
   const out = join(root, testing ? 'dist-test' : 'dist');
   await rm(out, { recursive:true, force:true });
-  await cp(join(root,'public'), out, {recursive:true});
+  await mkdir(out,{recursive:true});
+  // Preserve the original flat public URLs while keeping sources grouped.
+  const targets=new Set();
+  for(const folder of ['public/assets','public/data','src/styles','src/js']){
+    const base=join(root,folder);
+    for(const entry of await readdir(base,{recursive:true,withFileTypes:true})){
+      if(!entry.isFile())continue;
+      const input=join(entry.parentPath,entry.name);
+      const name=entry.parentPath.endsWith('/github')?'github/'+entry.name:entry.name;
+      if(targets.has(name))throw Error('Duplicate public path '+name);
+      targets.add(name);
+      const target=join(out,name);
+      if(name.endsWith('.js')){
+        const source=await readFile(input,'utf8');
+        await writeFile(target,source.replace(/from '(?:[.]{1,2}\/)[^']*\/([^'/]+[.]js)'/g,"from './$1'"));
+      }else await cp(input,target);
+    }
+  }
   const render = async (input, target) => {
     const source = await readFile(input, 'utf8');
     await writeFile(target, source.replaceAll('__SITE_ORIGIN__', origin));
   };
-  for (const name of await readdir(join(root,'views'))) {
+  for (const name of await readdir(join(root,'src/pages'))) {
     if (!name.endsWith('.html')) continue;
     const dir = name === 'index.html' ? out : join(out, name.slice(0,-5));
     await mkdir(dir, {recursive:true});
-    await render(join(root,'views',name), join(dir,'index.html'));
+    await render(join(root,'src/pages',name), join(dir,'index.html'));
   }
   for (const name of ['robots.txt','sitemap.xml']) {
     await render(join(root,'public',name),join(out,name));
