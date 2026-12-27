@@ -46,7 +46,7 @@ Compile C as C17 with GCC. Use Python 3 with the standard library. Tests run wit
 | #7 | Print the printable ASCII characters in order, one per line like `65: A`. Include codes 33–126. Space (32) is optional. |
 | #8 | Identify prime numbers. One is not prime. Two is prime. |
 | #9 | Print even or odd, including zero and negative integers. |
-| #10, #11, #14 | Read n and r. Print the combination count, including when r is zero or equals n. |
+| #11, #14 | Read n and r. Print the combination count, including when r is zero or equals n. |
 | #12 | Read a count and one integer per line. Print the sorted list last, keeping duplicates. Allow zero items and reject negative counts. |
 | #13 | Print primes up to and including the limit. Handle an empty list and reject negative limits. |
 | #15 | Print even or odd. Reject invalid input like `--3`, decimals and words. |

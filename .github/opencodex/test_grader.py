@@ -8,6 +8,10 @@ import verify
 
 
 class GraderTests(unittest.TestCase):
+    def test_each_challenge_has_its_own_file(self):
+        self.assertEqual(len(FILES), len(set(FILES.values())),
+                         "Two issue numbers point to the same challenge file")
+
     def test_flexible_answers(self):
         for kind, expected, output in [
             ("palindrome", True, "Enter a word: YES!"),

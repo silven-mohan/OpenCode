@@ -7,7 +7,7 @@ FILES = {
     1: "C/Armstrong.c", 2: "C/Palindrome.c", 3: "C/StrPalindrome.c",
     4: "C/Date2Day.c", 5: "C/LuhnAlgorithm.c", 6: "C/TemperatureConverter.c",
     7: "C/AsciiValues.c", 8: "C/PrimeNumberDetector.c", 9: "C/EvenNOddFinder.c",
-    10: "C/CombinationsCalculator.c", 11: "C/CombinationsCalculator.c",
+    11: "C/CombinationsCalculator.c",
     12: "Python/AsciiSort.py", 13: "Python/PrimeSeries.py",
     14: "Python/CombinationsCalc.py", 15: "Python/EvenOddChecker.py",
     16: "Python/FactorsCalculator.py"
@@ -141,7 +141,7 @@ def cases(issue):
         if issue == 15:
             for x in ["--3", "abc", "2.5"]:
                 yield x, "invalid", "invalid input"
-    elif issue in (10,11,14):
+    elif issue in (11, 14):
         for n,r in [(0,0),(5,0),(5,2),(7,7),(8,3),(10,6)]:
             yield f"{n} {r}", "number", math.comb(n,r)
     elif issue == 12:
