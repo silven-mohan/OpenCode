@@ -1,0 +1,11 @@
+.feedback-page:before{background:linear-gradient(#ddf5ff60,#e6f5ff38),url(/valley.png) center bottom/cover no-repeat}
+.feedback-page main.feedback-card{width:min(92%,550px);margin:auto;padding:clamp(20px,4vw,36px);background:white;border:3px solid var(--ink);border-radius:23px;box-shadow:0 6px var(--ink),0 24px 50px #11396230}
+.feedback-page header{margin-bottom:55px}
+.feedback-page footer{margin-top:54px}
+.feedback-byte{display:block;margin:-88px auto 8px;position:relative;filter:drop-shadow(0 4px 0 #12356222)}
+.feedback-card h1{font-size:clamp(1.7rem,5.8vw,2.55rem);letter-spacing:-.054em;line-height:1.12;text-align:center;margin:0;text-wrap:balance}
+.feedback-card{text-align:center}
+.feedback-card p{margin:18px auto 22px;line-height:1.5;color:#36516f;text-wrap:balance}
+.feedback-card .feedback-info{font-size:.94rem;margin-bottom:14px}
+.feedback-info a{color:#0751c4;text-decoration:underline;text-underline-offset:3px}
+.feedback-card .btn{max-width:100%;padding-inline:14px}

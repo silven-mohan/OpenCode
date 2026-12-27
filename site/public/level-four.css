@@ -1,0 +1,74 @@
+main.level-four{--typed:2.35s}
+.git-reference{
+  margin:.82em 0 1em;border-radius:12px;background:#edf5ff;
+  padding:3px 15px;line-height:1.34;font-size:.89em;color:#264365
+}
+.git-reference div{
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;
+  flex-wrap:wrap;padding:8px 0
+}
+.git-reference div+div{border-top:1px solid #cfdef4}
+.git-reference dt{color:#124da8;min-width:0}
+.git-reference dd{margin:0}
+.git-reference code,.practice pre,.practice-option code{
+  font-family:ui-monospace,Consolas,"Liberation Mono",monospace;
+  font-size:.95em;overflow-wrap:anywhere
+}
+.git-reference code{font-weight:bold;user-select:all}
+.practice{
+  border-radius:13px;background:#102953;color:#e8f5ff;padding:14px 17px;
+  margin-bottom:18px
+}
+.practice-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.practice-bar span{font-size:.86rem;color:#c1dcff}
+.practice-progress{display:flex;gap:5px;margin:11px 0 14px}
+.practice-progress span{background:#415c81;flex:1;border-radius:4px;height:4px}
+.practice-progress .done{background:#64c9ff}
+.practice-progress .current{background:white}
+.practice pre{margin:0;font-size:.91rem;line-height:1.55;white-space:pre-wrap}
+.practice-option{color:#163c6e;overflow-wrap:anywhere}
+.practice-option.retry{border-color:#ba7115;background:#fff8eb;color:#804410}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  main.level-four{min-height:max(100svh,51rem)}
+  .git-reference{font-size:.9rem;padding-inline:12px}
+}
+@media(max-width:575px){
+  .git-reference div{display:grid;gap:2px;padding:6px 0}
+  main.level-four{min-height:max(100svh,55rem);--settled:13%}
+  .practice{padding:12px}
+  .practice pre,.practice-option code{font-size:.85rem}
+}
+@media(max-width:370px){
+  main.level-four{min-height:max(100svh,58rem);--settled:11%}
+}
+@media(min-width:851px) and (min-aspect-ratio:1/1) and (max-height:860px){
+  main.level-four{--settled:17%;min-height:max(100svh,49rem)}
+  .level-four .speech{font-size:1rem;padding:19px;margin-bottom:0}
+  .level-four .conversation{bottom:18%}
+  .level-four .page-count{top:20px;right:20px}
+  .git-reference div{padding-block:6px}
+}
+@media(min-width:620px) and (max-height:570px) and (min-aspect-ratio:1.4){
+  main.level-four{min-height:43rem;--settled:15%}
+}
+
+/* The practice issue in GitHub Collaboration. */
+.issue-sample{
+  margin:.9em 0 1.2em;padding:.85em 1em;border:1px solid #bfd7f5;
+  border-radius:12px;background:#f3f8ff
+}
+.issue-sample div{display:flex;align-items:center;gap:.55em;flex-wrap:wrap;font-size:.9em;color:#385276}
+.issue-sample svg{color:#0a8063}
+.issue-sample b{display:block;margin:.45em 0 .6em;line-height:1.25}
+.issue-sample span{border-radius:1em;padding:.22em .65em;background:#e4e6ff;color:#42359e;font-weight:700}
+.issue-sample .repo-views{gap:4px;margin:0 0 .8em;border-bottom:1px solid #c0d7fa}
+.issue-sample .repo-views button{padding:0 .55em;border-bottom:3px solid transparent;min-height:2.5em;color:#334969;font-weight:700}
+.issue-sample button[aria-pressed=true],.issue-sample button:hover{color:#104ccd;border-bottom-color:#165dec}
+.issue-sample section{min-height:5.1em}
+.issue-sample div b{margin:.2em 0}
+@media(max-width:400px){
+  .issue-sample{padding:.65em}
+  .issue-sample .repo-views button{padding:0 .2em;font-size:.88rem}
+  .issue-sample section:not([data-preview=issues]) div{display:block;line-height:1.4}
+  .issue-sample section:not([data-preview=issues]) b{margin:0}
+}
