@@ -1,26 +1,34 @@
-# Prime Number Series Generator:
-# This program generates Prime Number Series upto a given number.
 
-# Taking the range from the user:
+# Prime Number Series Generator
+
 Nrange = int(input("Enter upto which number you want prime numbers: "))
 
+if Nrange < 0:
+    print("invalid limit")
+    exit()
+
 i = 2
-print(f"The Prime Numbers upto {Nrange} are: ", end = '')
+count = 0
+
+print(f"The Prime Numbers upto {Nrange} are: ", end='')
+
 while i <= Nrange:
     j = 2
     flag = 0
 
-    while j <=i/2:
+    while j <= i/2:
         if i % j == 0:
             flag = 1
             break
         j += 1
 
     if flag == 0:
-        print(f"{i}", end = ' ')
-    else:
-        pass
+        print(i, end=' ')
+        count += 1
+
     i += 1
 
-print("\n")
+if count == 0:
+    print("No prime numbers found!")
 
+print("\n")
