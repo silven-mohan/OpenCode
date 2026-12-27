@@ -10,7 +10,7 @@ Use native ES modules with explicit relative imports and unique filenames. Keep 
 
 ## Adding a level
 
-1. Add a module under src/js/levels. Reuse portfolioLevel for question rounds or implement number, pages, example, begin and quickCheck. Supply checkDue for per-topic checks.
+1. Add a module under src/js/levels. Define stable topic IDs, actions with expected results, hints and button checks. Register their order and migration in core/curriculum.js and use portfolioLevel for shared rounds.
 2. Register its hash and title in core/routes.js and core/app.js. Update panel navigation, the last-level transition and badge presentation.
 3. Add medal art and badge text in certificate/finish.js. Update storage bounds, the completion sentinel, migration, certificate layout, export code and course metadata. Preserve existing badge numbers and verified PR requirements.
 4. Test success, retries, back navigation, interrupted checks, older records and certificate downloads. Update the learning guide.

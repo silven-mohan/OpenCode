@@ -1,12 +1,14 @@
-import { portfolioLevel } from '../components/portfolio.js';
-
-const levelNine=portfolioLevel(9,[
-  ['Share your first contribution',
-   '<strong>LinkedIn</strong> is a place to show your work and meet people in your field. In a short post, say what went wrong, how you fixed it and what you tested. Add a link to your pull request.']
-],()=>'<div class="post-example"><strong>Example LinkedIn post</strong><p>I opened my first pull request! A broken link in the README blocked the setup guide. I fixed the link and clicked it to check that the guide opens.</p></div>',[[
-  ['Your fix passed the checks.','What would help someone understand your work?',
-    ['A list of tools I use','The bug, my fix and a link to the PR','Only the name of the project'],
-    'The bug, my fix and a link to the PR']
-]],'LinkedIn');
-
-export { levelNine };
+export default [{
+  id:'post',title:'Tell someone what you fixed',
+  intro:'A LinkedIn post can help teammates and employers see how you solve problems. A link to your PR lets them check the actual change and the tests you ran.',
+  context:'Practice here',
+  actions:[
+    ['Sharing is optional. You don’t need an account here. Read this example and spot the problem.','“The C program printed Word. I added the missing l and ran it again. It printed Hello, World! I opened a PR. github.com/team/hello/pull/18”'],
+    ['Think about your own fix. What changed? How did you check it?','Opened means you sent the fix. Merged means the team added it. Check the PR before sharing its link.']
+  ],
+  hint:'If the PR is still open, say you opened it.',
+  checks:[['The team is still looking at your fix. Which post is true?',[
+    'The team merged my fix!',
+    'I fixed a typo, ran Hello World and opened a PR. github.com/team/hello/pull/18'
+  ],1,'Opening a PR gives the team a chance to look at your work.']]
+}];

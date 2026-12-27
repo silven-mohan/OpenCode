@@ -38,9 +38,10 @@ export async function build(origin = siteOrigin(process.env), testing = false) {
       }else await cp(input,target);
     }
   }
+  const helpLink = '<a class="discord-help" href="https://discord.gg/UKW8YWqHv" target="_blank" rel="noopener noreferrer" title="Ask for help on Discord" aria-label="Help on Discord (opens in a new tab)">Help</a>';
   const render = async (input, target) => {
     const source = await readFile(input, 'utf8');
-    await writeFile(target, source.replaceAll('__SITE_ORIGIN__', origin));
+    await writeFile(target, source.replaceAll('__SITE_ORIGIN__', origin).replaceAll('__HELP_LINK__', helpLink));
   };
   for (const name of await readdir(join(root,'src/pages'))) {
     if (!name.endsWith('.html')) continue;

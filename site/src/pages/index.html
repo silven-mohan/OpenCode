@@ -48,6 +48,7 @@
     <div class="sky" aria-hidden="true"></div>
     <header>
       <a href="#home" class="brand"><img src="mark.svg" alt="" width="44" height="34">OpenCode<span>X</span></a>
+      __HELP_LINK__
       <a class="exit-lesson" href="#home" hidden aria-label="Exit lesson" title="Exit lesson"><svg aria-hidden="true"><use href="#cross"/></svg></a>
     </header>
     <section class="intro" aria-labelledby="headline">
@@ -63,6 +64,7 @@
       </button>
       <div id="bubble" hidden>
         <button class="greeting" data-panel="tour"><strong>Hey, I’m Byte! <svg viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h1v1h1V2h1V1h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/></svg></strong><span>Want a quick tour?</span></button>
+        __HELP_LINK__
         <button class="close" aria-label="Dismiss greeting"><svg aria-hidden="true"><use href="#cross"/></svg></button>
       </div>
       <div id="announce" class="sr" role="status"></div>
@@ -81,9 +83,15 @@
           <div class="speaker">Byte <svg viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h1v1h1V2h1V1h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/></svg>
           </div>
           <div id="open-copy">
-          <h2>What is Open Source?</h2>
-          <p>Source code tells a program what to do. An open source license lets anyone use, study, change, and share that code.</p>
-          <ul><li>Software released this way is called <strong>open source software</strong>.</li></ul>
+          <h2>What can I do with this code?</h2>
+          <p>This line of C code prints a greeting. A licence tells you what you may do with the code.</p>
+          <div class="follow"><pre>puts("Hello, World!");</pre><b>Two free copies. Different rules.</b>
+            <div class="licences">
+              <div><strong>Copy A</strong><br>Read only.</div>
+              <div><strong>Copy B · Open</strong><br>Use, read, change and share.</div>
+            </div>
+            <details><summary>Does one open file make the whole app open?</summary>No. Check the rules for the whole app, too.</details>
+          </div>
           <button class="btn primary" data-panel="check">Quick check</button>
           </div>
           <div id="git-copy" hidden></div>
@@ -110,6 +118,7 @@
   <section id="certificate" hidden aria-label="Course certificate">
     <div class="cert-controls">
       <a href="#linkedin">Back to LinkedIn</a>
+      __HELP_LINK__
       <button id="edit-card">Edit details</button>
       <button type="button" id="share-card" title="Post on LinkedIn" aria-label="Post on LinkedIn">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.33 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.1 20.45H3.55V8.99H7.1zM22.22 0H1.77A1.76 1.76 0 0 0 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45A1.77 1.77 0 0 0 24 22.27V1.73C24 .78 23.2 0 22.22 0Z"/></svg>
@@ -133,6 +142,7 @@
     </div>
   </section>
   <dialog aria-labelledby="panelTitle">
+    __HELP_LINK__
     <button class="close" aria-label="Close window"><svg aria-hidden="true"><use href="#cross"/></svg></button>
     <div id="panel"></div>
   </dialog>

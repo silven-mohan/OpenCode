@@ -203,3 +203,46 @@ body.contributors{background:#191a20;color:#f8f9ff}
 @media(prefers-reduced-motion:reduce){
  .page-loading body:after{width:100%;background:#1467ff}
 }
+
+/* Keep Discord accessible while a modal hides the lesson header. */
+.discord-help{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 9px;border-radius:9px;font-size:.95rem;color:#094dbb;white-space:nowrap}
+.discord-help:hover{text-decoration:underline;text-underline-offset:3px;background:#e7f1ff}
+header .discord-help{margin-left:auto}
+#home header .discord-help{margin-right:8px}
+.contributors .discord-help{color:#a9cfff}
+.contributors .discord-help:hover{background:#373c4a}
+dialog>.discord-help,#bubble>.discord-help{position:absolute;z-index:1;top:11px;right:51px;min-height:38px}
+dialog .kicker{padding-right:74px;margin-right:0}
+#bubble>.discord-help{top:3px;right:36px;min-height:32px;font-size:.85rem}
+#bubble .greeting{padding-top:35px}
+@media(max-width:760px){
+  .cert-controls>a:first-child{grid-column:auto}
+  .cert-controls .discord-help{justify-self:end}
+}
+@media(max-width:460px){
+  .side-page header{flex-wrap:wrap;gap:6px}
+  .side-page .discord-help,.cert-controls .discord-help{padding-inline:4px;font-size:.86rem}
+  .side-page .brand{font-size:1.08rem}
+  .cert-controls{font-size:.84rem}
+}
+@media(max-width:360px){
+  .side-page .brand img{display:none}
+}
+
+/* A soft silhouette behind the portraits leaves their links and focus rings clear. */
+.heart{position:relative;isolation:isolate}
+.heart::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 28% 36% at 26% 34%,var(--blue) 66%,transparent),
+    radial-gradient(ellipse 28% 36% at 74% 34%,var(--blue) 66%,transparent),
+    radial-gradient(ellipse 38% 45% at 50% 52%,var(--blue) 62%,transparent);
+  filter:blur(clamp(18px,4vw,42px));opacity:.2;
+}
+@media(prefers-reduced-motion:no-preference){
+  .heart::before{animation:heart-glow 3.6s ease-in-out infinite}
+}
+@keyframes heart-glow{
+  0%,100%{opacity:.14;transform:scale(1)}
+  50%{opacity:.28;transform:scale(1.06)}
+}

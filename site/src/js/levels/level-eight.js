@@ -1,18 +1,7 @@
-import { portfolioLevel } from '../components/portfolio.js';
 import { ocProject } from '../services/github.js';
 import { normalize, fetchIssues } from '../services/issues.js';
 import { contributionPanel } from '../components/contribution.js';
 import { checkpoint } from '../services/storage.js';
-
-// The quick check is practice only. Actual claims happen in the GitHub issue.
-const levelEight = portfolioLevel(8,[
-  ['Pick an available issue',
-    'Choose an issue below to open <strong>My contribution</strong>. Follow the issue link to GitHub and comment <strong>/claim</strong>. Once the bot assigns it to you, come back here to submit and check your fix.']
-],()=>'', [[
-  ['#1 · Claimed\n#2 · Available\n#3 · Claimed','Which issue can you claim?',['#1','#2','#3'],'#2'],
-  ['Open issue · No assignee','Which comment asks GitHub to assign it to you?',['I can help','/claim','/start'],'/claim'],
-  ['Claim confirmed on GitHub','Which filter shows your assigned issue?',['Available','Claimed'],'Claimed']
-]],'OpenCode',()=>issueBoard.contribution(true));
 
 const issueBoard=(()=>{
   const repo=ocProject;
@@ -21,7 +10,7 @@ const issueBoard=(()=>{
   const el=id=>document.getElementById(id);
   const rows=el('issue-rows'),notice=el('issue-notice'),refresh=el('refresh-board');
   const search=el('issue-query'),filter=el('issue-filter');
-  const names={c:'C',python:'Python',cpp:'C++',javascript:'JavaScript',typescript:'TypeScript',java:'Java',csharp:'C#'};
+  const names={c:'C',python:'Python'};
   const repoLink=el('issue-repo');
   repoLink.href=base;
   repoLink.textContent=repo;
@@ -58,8 +47,8 @@ const issueBoard=(()=>{
     }
     const status=node('div','issue-status');
     status.dataset.state=issue.status;
-    status.append(node('b','',issue.status));
-    const person=issue.who?.length?issue.who.map(name=>'@'+name).join(', '):
+    status.append(node('b','',warning?'Cached · check GitHub':issue.status));
+    const person=warning?'Confirm on GitHub':issue.who?.length?issue.who.map(name=>'@'+name).join(', '):
       issue.status==='Claimed'||!issue.who?'See GitHub':'Unassigned';
     status.append(node('span','',person));
 
@@ -90,7 +79,7 @@ const issueBoard=(()=>{
     notice.toggleAttribute('data-warning',Boolean(warning));
     notice.textContent=request?(hasData?'Refreshing issues…':'Loading issues from GitHub…'):warning;
     if(!request&&hasData&&!filtered.length){
-      const empty=node('div','issue-empty',!data.length?'No open issues right now.':view==='claimed'&&!q?'No open issues have been claimed yet.':'No issues match this filter.');
+      const empty=node('div','issue-empty',!data.length?'No supported tasks right now. Practise the Hello World example or refresh later.':view==='claimed'&&!q?'No open issues have been claimed yet.':view==='available'&&!q?'No available tasks. Practise the Hello World example or refresh later.':'No issues match this filter.');
       if(data.length){
         const clear=node('button','','Clear filters');
         clear.onclick=()=>{reset();render();search.focus()};
@@ -165,7 +154,7 @@ const issueBoard=(()=>{
     contribution(false,id);
   });
   function contribution(practice=false,picked){
-    if(practice)checkpoint(8,0,'contribution');
+    if(practice)checkpoint(8,3,'contribution');
     updatePanel=contributionPanel(()=>data,picked,practice,load,warning);
     load();
   }
@@ -196,4 +185,4 @@ const issueBoard=(()=>{
   };
 })();
 
-export { issueBoard, levelEight };
+export { issueBoard };

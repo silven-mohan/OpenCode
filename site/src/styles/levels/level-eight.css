@@ -133,3 +133,8 @@ main.learning.level-eight{--typed:2.55s;min-height:100svh;overflow:visible}
 #validation-status:not(:empty){margin-top:5px;border-left:3px solid #125ff5;padding:8px 12px;background:#f1f7ff;overflow-wrap:anywhere}
 @media(max-width:800px){.issue-search{flex:1 1 100%}#my-contribution,#issue-filter{flex:1 1 auto}}
 @media(max-width:470px){#my-contribution{padding-inline:10px;font-size:.92rem}#my-contribution svg{display:none}#issue-filter{width:40%}}
+.level-eight #git-copy{display:block}
+.level-eight .topic-actions{flex-wrap:wrap}
+@media(max-width:850px){
+  .level-eight .topic-actions{padding-right:68px}
+}

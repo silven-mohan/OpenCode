@@ -1,3 +1,4 @@
+import { challenges } from './challenges.js';
 import { recalled, remember } from './storage.js';
 
 const ocProject='silven-mohan/OpenCode';
@@ -75,7 +76,7 @@ async function verifySubmission(issue,marker,expectedFile,read){
     return result('The PR author must be the person assigned to issue #'+issue+'. Check the assignment on GitHub.');
   if(task.state!=='open'&&!current.merged_at) return result('The issue closed before the PR was merged. Ask the maintainer to check it.');
   const file=issueFile(task);
-  if(!file||(expectedFile&&file!==expectedFile))
+  if(!file||file!==challenges[issue]?.file||(expectedFile&&file!==expectedFile))
     return result('The exercise file changed. Please ask the maintainer to check it.');
   const files=await read('/pulls/'+pr+'/files?per_page=2');
   if(files.length!==1||files[0].status!=='modified'||files[0].filename!==file)

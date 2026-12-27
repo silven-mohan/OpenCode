@@ -6,7 +6,7 @@ import { showBadge } from '../core/app.js';
 const projects = [
   {
     name:'Linux kernel', kind:'Operating system core', open:true,
-    clue:'Its GPL license lets you share modified kernels.',
+    clue:'You can share your own changes to this part of Linux.',
     art:'<path fill="#14274a" d="M5 1h6v1h1v5h1v2h1v4H2V9h1V7h1V2h1z"/><path fill="#fff" d="M5 4h2v2H5zm4 0h2v2H9zM6 7h4v1h1v2h1v3H4v-3h1V8h1z"/><path fill="#ffb91a" d="M6 6h4v2H6zM2 13h5v2H1v-1h1zm7 0h5v1h1v1H9z"/>'
   },
   {
@@ -26,7 +26,7 @@ const projects = [
   },
   {
     name:'Blender', kind:'3D creation tool', open:true,
-    clue:'Its GPL license allows anyone to build and share new versions.',
+    clue:'You can make and share your own version.',
     art:'<path fill="#fa7811" d="M5 1h4v1h2v2h2v2h2v6h-2v2H6v-1H4v-3H3v1H1V9h2V7h2V6H1V4h7V3H6V2H5z"/><path fill="#fff" d="M7 6h5v1h1v4h-1v1H7v-1H6V7h1z"/><path fill="#1a75c5" d="M8 7h3v1h1v2h-1v1H8v-1H7V8h1z"/>'
   },
   {
@@ -46,7 +46,7 @@ function showProjects(){
       <span class="detail" id="detail-${i}">${project.kind}</span>
     </label>`).join('');
   display('Project challenge','Which projects are open source?',
-    '<p>Select all that apply.</p>'+
+    '<p>Pick the ones you can change and share. Use Show clues if you’re unsure.</p>'+
     '<div class="projects" role="group" aria-labelledby="panelTitle">'+options+'</div>'+
     '<p class="result" role="status"></p>',
     '<button id="clues" aria-pressed="false">Show clues</button>'+button('Check answers','grade'));

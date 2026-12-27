@@ -11,13 +11,17 @@ Records belong to the current origin and browser profile. No course account or s
 
 ## Course schema
 
-Version 2 keeps the original key. The name is a display string of up to 70 characters. The optional profile is normalized to a LinkedIn personal profile URL. Numeric level keys in badges map to true for completed levels. The derived level is the first incomplete level, with 10 representing completion.
+Version 3 keeps the original key. The name is a display string of up to 70 characters. The optional profile is normalized to a LinkedIn personal profile URL. Numeric level keys in badges map to true for completed levels. The derived level is the first incomplete level, with 10 representing completion.
 
-Positions map unfinished level numbers to zero-based page and step values plus a stage of lesson, selection, check, projects or contribution. Earlier rounds and questions are implicitly complete. Earning a badge removes that position. The date and updatedAt fields are epoch milliseconds. The pr field identifies the verified PR. New verification also stores proof with verified, issue, pr, login, merged and run fields.
+Positions map unfinished level numbers to a stable topic ID, derived zero-based page and zero-based action or check step plus a stage of lesson, selection, check, projects or contribution. Earlier rounds and questions are implicitly complete. Earning a badge removes that position. The date and updatedAt fields are epoch milliseconds. The pr field identifies the verified PR. New verification also stores proof with verified, issue, pr, login, merged and run fields.
+
+The optional rehearsal object records C or Python and the next greeting step (0–4). panelOpen records whether to reopen My contribution. Neither is evidence of completion. No local source, shell output or credentials are collected.
 
 ## Migration and consistency
 
-The reader normalizes legacy records in memory and writes version 2 on the next progress change. Only boolean true badges count. Level 8 also needs a positive integer PR number. The reader preserves existing dates and never derives a badge from a selected issue or pending PR. It leaves the separate seed and PR keys untouched. Old records have no within-lesson history to recover.
+The ordered definitions in src/js/core/curriculum.js validate saved steps against the current actions and questions. Version 3 resolves the topic ID even if the page index changes. The legacy tables translate version 2 indexes by meaning. Git and GitHub flow now share topic 2.2. Version checks and directory navigation move to 3.2, identity to 3.3. Restore remains 4.4. The old remote and upload pages combine in 5.2, the branch exercises combine in 6.1 and the old PR questions split between preparation and review. Existing Level 8 selections and pending PRs can reopen the panel directly. A completed check group advances to the next action. Progress advances when the learner moves to the next action. The site cannot see local edits.
+
+The reader normalizes legacy records in memory and writes version 3 on the next progress change. Only boolean true badges count. Level 8 also needs a positive integer PR number. The reader preserves existing dates and never derives a badge from a selected issue or pending PR. It leaves the separate seed and PR keys untouched. Badge-only records resume at the first incomplete level.
 
 Each write reads the current record, applies the individual action and rejects backwards checkpoints. Other tabs refresh their landing action on storage events. LocalStorage has no transaction spanning a read and a write. Avoid editing the same profile in two tabs simultaneously.
 

@@ -1,5 +1,7 @@
+import { challenges } from '../services/challenges.js';
+import { renderTask } from './task-guide.js';
 import { dialog, panel, display } from './dialog.js';
-import { recalled, remember, savedIssues, checkpoint } from '../services/storage.js';
+import { recalled, remember, savedIssues, change, read } from '../services/storage.js';
 import { markerFor, verifySubmission, githubRead, ocWeb } from '../services/github.js';
 import { showBadge } from '../core/app.js';
 
@@ -21,7 +23,10 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
   const tip=find('#claim-tip');
   find('#test-guide').href=ocWeb+'/blob/main/CONTRIBUTING.md#what-to-test';
   let selected=Number(picked||recalled('issue'));
-  if(!Number.isSafeInteger(selected)||selected<1) selected=0;
+  const verifiedIssue=read().proof?.issue;
+  const receipt=Number.isSafeInteger(verifiedIssue)?verifiedIssue:0;
+  if(!challenges[selected])selected=savedIssues().find(id=>challenges[id])||(challenges[receipt]?receipt:0);
+  change(state=>{if(state.badges[8]||state.panelOpen)return false;state.panelOpen=true});
   const notice=document.createElement('small');
   choice.after(notice);
   // Refresh just the menu and assignment text. Keep the marker and any
@@ -30,12 +35,12 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
     if(!choice.isConnected||!dialog.open)return;
     notice.textContent=message;
     const options=getIssues().slice();
-    for(const number of [selected,...savedIssues()]){
-      if(number&&!options.some(i=>i.number===number)) options.push({number,status:'Saved',langs:[]});
+    for(const number of [selected,receipt,...savedIssues()]){
+      if(challenges[number]&&!options.some(i=>i.number===number)) options.push({number,status:'Saved',langs:[]});
     }
     choice.replaceChildren(new Option('Choose an issue',''));
     for(const item of options){
-      const label=['#'+item.number,item.file,item.title,...item.langs,item.status,...(item.who||[]).map(n=>'@'+n)];
+      const label=['#'+item.number,item.file||challenges[item.number].file,item.title,...item.langs,message?'Cached · check GitHub':item.status,...(item.who||[]).map(n=>'@'+n)];
       choice.add(new Option(label.filter(Boolean).join(' · '),item.number));
     }
     choice.value=String(selected||'');
@@ -47,7 +52,10 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
     return a;
   }
   let check,marker;
-  dialog.addEventListener('close',()=>check?.abort(),{once:true});
+  dialog.addEventListener('close',()=>{
+    check?.abort();
+    if(location.hash==='#issues'&&!dialog.open)change(state=>delete state.panelOpen);
+  },{once:true});
   function describe(){
     const issue=selected;
     tip.replaceChildren();
@@ -59,8 +67,12 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
       return;
     }
     const task=getIssues().find(i=>i.number===issue)||{status:'Saved'};
-    tip.append(link('Open issue #'+issue+' on GitHub ↗','/issues/'+issue),document.createElement('br'),task.who?.length?'Assigned to '+task.who.map(name=>'@'+name).join(', ')+'.':
+    tip.append(link('Open issue #'+issue+' on GitHub ↗','/issues/'+issue),document.createElement('br'),notice.textContent?'Cached listing. Check assignment on GitHub.':task.who?.length?'Assigned to '+task.who.map(name=>'@'+name).join(', ')+'.':
       task.status==='Available'?'Comment /claim and wait for the bot to assign it to you.':'Check current status on GitHub.');
+    const exercise=challenges[issue];
+    tip.append(document.createElement('br'),exercise.file+' · '+exercise.goal);
+    const proof=read().proof;
+    if(proof?.issue===issue)tip.append(' ',link('Verified PR #'+proof.pr,'/pull/'+proof.pr));
   }
   async function select(event){
     check?.abort();
@@ -68,12 +80,18 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
     const issue=selected=Number(choice.value);
     if(picked||event){
       remember('issue',issue||'');
-      if(issue)checkpoint(8,0,'selection');
+      const guide=document.querySelector('.task-guide');
+      if(guide){
+        const parent=guide.parentElement;
+        guide.remove();
+        renderTask(parent,parent.dataset.topic,Number(parent.dataset.action));
+      }
     }
     steps.hidden=true;
     status.replaceChildren();
     describe();
     if(!issue)return;
+    if(!picked&&!event&&!challenges[Number(recalled('issue'))])remember('issue',issue);
     let nextMarker;
     try{nextMarker=await markerFor(issue)}
     catch{status.textContent='Allow site storage in this browser to link your PR.';return}

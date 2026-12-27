@@ -8,9 +8,9 @@ OpenCodeX helps beginners make a first open-source contribution. Byte guides lea
 | 2. Git & Version Control | Trace edits from a working directory to GitHub |
 | 3. Git Setup | Install and configure Git |
 | 4. Basic Git Commands | Stage, commit, inspect and undo edits |
-| 5. GitHub Fundamentals | Publish and synchronize a portfolio |
+| 5. GitHub Fundamentals | Share Hello World and get updates |
 | 6. Branching & Merging | Combine features and resolve a conflict |
-| 7. GitHub Collaboration | Fix a link and open a practice PR |
+| 7. GitHub Collaboration | Fix a greeting and open a practice PR |
 | 8. Your First GitHub Task | Claim an issue and verify a real fix |
 | 9. LinkedIn | Explain and share the contribution |
 

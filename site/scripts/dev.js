@@ -18,7 +18,17 @@ createServer(async (req,res)=>{
     if (file!==out && !file.startsWith(out+sep)) throw Error('outside web root');
     if (!extname(file)) file = resolve(file,'index.html');
     const content = await readFile(file);
-    res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream'});
-    res.end(content);
+    res.setHeader('Content-Type',types[extname(file)] || 'application/octet-stream');
+    // Serve the tester shortcut only on loopback. Keep it out of dist.
+    if(file===resolve(out,'app.js')){
+      res.setHeader('Cache-Control','no-store');
+      res.write(content);
+      res.end(`
+        window.skipLevel8 = () => {
+          if (location.hash !== '#issues') return 'Open Level 8 first.';
+          location.hash = 'linkedin';
+        };
+      `);
+    }else res.end(content);
   } catch { res.writeHead(404).end('Not found'); }
 }).listen(port,'127.0.0.1',()=>console.log('Open '+origin+''));

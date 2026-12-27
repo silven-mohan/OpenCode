@@ -4,15 +4,13 @@ import { showProjects, gradeProjects } from '../levels/level-one.js';
 import { githubExamples } from '../components/github-images.js';
 import { courseRecord, styleMedal } from '../certificate/finish.js';
 import { levelRoutes } from './routes.js';
-import { read, nextLevel, position, checkpoint } from '../services/storage.js';
-import { levelTwo } from '../levels/level-two.js';
-import { levelThree } from '../levels/level-three.js';
-import { levelFour } from '../levels/level-four.js';
-import { levelFive } from '../levels/level-five.js';
-import { levelSix } from '../levels/level-six.js';
-import { levelSeven } from '../levels/level-seven.js';
-import { levelEight, issueBoard } from '../levels/level-eight.js';
-import { levelNine } from '../levels/level-nine.js';
+import { read, nextLevel, position, checkpoint, recalled, savedIssues } from '../services/storage.js';
+import { portfolioLevel, followAlong, lessonText } from '../components/portfolio.js';
+import { issueBoard } from '../levels/level-eight.js';
+
+const levelTwo=portfolioLevel(2), levelThree=portfolioLevel(3), levelFour=portfolioLevel(4);
+const levelFive=portfolioLevel(5), levelSix=portfolioLevel(6), levelSeven=portfolioLevel(7);
+const levelEight=portfolioLevel(8,()=>issueBoard.contribution(true)), levelNine=portfolioLevel(9);
 
 const byte = document.querySelector('#byte');
 const bubble = document.querySelector('#bubble');
@@ -156,40 +154,49 @@ reducedMotion.addEventListener('change',finishExplanation);
 
 // All Git levels share the same speech bubble, controls and typing rules.
 const topics = document.querySelector('#git-copy');
-let course, page;
+let course, page, action;
 function startTopics(level){
   course = level;
+  const state=read();
+  const pending=level.number===8&&!state.badges[8]&&
+    (state.panelOpen||(!state.positions[8]&&(Number(recalled('issue'))>0||savedIssues().length)));
   const point=position(level.number);
-  if(point.page>=level.pages.length) Object.assign(point,{page:0,stage:'lesson',step:0});
   course.begin(point);
-  teach(point.page,false);
-  if(point.stage==='check')course.quickCheck(point.page);
-  if(point.stage==='selection'||point.stage==='contribution')issueBoard.contribution();
+  // Keep the last guided action behind a resumed check for quick reference.
+  const last=level.pages[point.page].actions.length-1;
+  teach(point.page,false,point.stage==='check'?last:point.step);
+  if(pending)issueBoard.contribution();
+  else if(point.stage==='check')course.quickCheck(point.page);
 }
-function checkDue(n){
-  return course.checkDue ? course.checkDue(n) : n===course.pages.length-1;
-}
-function teach(n,focus=true){
+function teach(n,focus=true,index=0,animate=true){
   page = n;
-  checkpoint(course.number,n);
-  const [title,explanation] = course.pages[n];
+  action=index;
+  checkpoint(course.number,n,'lesson',index);
+  const current=course.pages[n];
+  const last=index===current.actions.length-1;
+  const {title,intro}=current;
   topics.innerHTML = '<div class="page-count">Level '+course.number+' · '+(n+1)+' of '+course.pages.length+'</div>'+
-    '<h2 tabindex="-1">'+title+'</h2><p>'+explanation+'</p>'+course.example(n)+
-    '<div class="topic-actions">'+(n ? '<button data-lesson="back">Back</button>' : '')+
-    '<button class="btn primary" data-lesson="next">'+(checkDue(n)?'Quick check':'Next')+'</button></div>';
+    '<h2 tabindex="-1">'+title+'</h2><p></p><div class="practice-slot"></div>'+
+    '<div class="topic-actions">'+(n||index ? '<button data-lesson="back">Back</button>' : '')+
+    '<button class="btn primary" data-lesson="next">'+(last&&course.checkDue(n)?'Quick check':'Next')+'</button></div>';
+  lessonText(topics.querySelector('p'),intro);
+  followAlong(topics.querySelector('.practice-slot'),course.number,current,index);
   githubExamples(course.number,n);
   if(focus){
     topics.querySelector('h2').focus({preventScroll:true});
     const top = speech.getBoundingClientRect().top;
     if(top < 0) window.scrollBy(0, top - 12);
-    typeExplanation();
+    if(animate)typeExplanation();
   }
 }
 topics.addEventListener('click',e=>{
   const target=e.target.closest('[data-lesson]');
   if(!target) return;
-  if(target.dataset.lesson==='back') teach(page-1);
-  else if(checkDue(page)) course.quickCheck(page);
+  if(target.dataset.lesson==='back'){
+    if(action)teach(page,true,action-1,false);
+    else teach(page-1,true,course.pages[page-1].actions.length-1);
+  }else if(action+1<course.pages[page].actions.length)teach(page,true,action+1,false);
+  else if(course.checkDue(page)) course.quickCheck(page);
   else teach(page+1);
 });
 
@@ -309,15 +316,15 @@ function openPanel(action){
       break;
     case 'check':
       checkpoint(1,0,'check');
-      display('Quick check · Open source','Which app is open source?',
-        '<p>Both apps are free to download. What makes one of them open source?</p>'+
-        button('App A lets you see the code but forbids sharing changes.','hint','choice')+
-        button('App B lets you use, modify, and share its code under its license.','correct','choice')+
+      display('Quick check · Open source','Which copy of Hello World is open source?',
+        '<p>Both copies are free. Which one lets you change World to Sam and share the new program?</p>'+
+        button('A · I can only read the code.','hint','choice')+
+        button('B · I can use, read, change and share the code.','correct','choice')+
         '<p id="feedback" role="status"></p>');
       break;
     case 'hint':
       document.querySelector('#feedback').textContent =
-        'Seeing the code is only part of it. Look for permission to share your changes, too.';
+        'Price doesn’t decide this. Check the licence for permission to change and share the code.';
       break;
     case 'correct':
       showProjects();
@@ -372,7 +379,7 @@ function showBadge(level = 1, proof){
   } else if(level===7){
     panel.querySelector('#panelTitle').textContent = 'Level 7 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
-      'You earned the <strong>GitHub Collaboration</strong> badge by fixing a broken link and opening a practice pull request.';
+      'You earned the <strong>GitHub Collaboration</strong> badge by fixing the greeting in a practice pull request.';
   } else if(level===6){
     panel.querySelector('#panelTitle').textContent = 'Level 6 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
@@ -380,11 +387,11 @@ function showBadge(level = 1, proof){
   } else if(level===5){
     panel.querySelector('#panelTitle').textContent = 'Level 5 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
-      'You earned the <strong>GitHub Fundamentals</strong> badge by practising how to share a portfolio and keep it up to date.';
+      'You earned the <strong>GitHub Fundamentals</strong> badge by learning to share Hello World and get updates.';
   } else if(level===4){
     panel.querySelector('#panelTitle').textContent = 'Level 4 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
-      'You earned the <strong>Basic Git Commands</strong> badge by making two practice commits and undoing a test edit.';
+      'You earned the <strong>Basic Git Commands</strong> badge by saving three versions and undoing a typo.';
   } else if(level===3){
     panel.querySelector('#panelTitle').textContent = 'Level 3 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =

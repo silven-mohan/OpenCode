@@ -17,7 +17,7 @@ flowchart LR
 
 `core/app.js` handles initial load and hashchange. Home displays a start, continue or certificate action. `core/routes.js` orders the lesson hashes. Changing hashes closes the active dialog, stops speech animation and starts or stops the issue board. The lesson title, speech bubble and Byte remain in the same document.
 
-`levels/level-one.js` handles project classification. Levels 2 and 3 own custom graders. Levels 4–9 share `components/portfolio.js`, which advances only after a correct choice. Shared dialog rendering lives in `components/dialog.js`. Lesson callbacks call teach and showBadge after initialization. Avoid invoking them during module evaluation.
+`levels/level-one.js` handles project classification. The ordered topic definitions in `core/curriculum.js` also validate lesson checkpoints. Levels 2–9 share `components/portfolio.js`, which advances only after a correct choice. Shared dialog rendering lives in `components/dialog.js`. Lesson callbacks call teach and showBadge after initialization. Avoid invoking them during module evaluation.
 
 ```mermaid
 sequenceDiagram
@@ -33,6 +33,6 @@ sequenceDiagram
 
 ## Services and output
 
-The Level 8 board owns one live list. Both views use the normalized entries from the issues service. The GitHub service owns repository URLs, receipt generation and PR checks. The contributor page separately refreshes public contributors.
+The greeting rehearsal stores only language and step. The task guide renders commands from the local challenge catalogue. The Level 8 board owns one live list. Both views use the normalized entries from the issues service. The GitHub service owns repository URLs, receipt generation and PR checks. The contributor page separately refreshes public contributors.
 
 The certificate reads earned badges, reuses the medal SVG and generates a canvas locally. The download module encodes PDF or PNG. The sharing module prepares a caption and file and offers a manual fallback.

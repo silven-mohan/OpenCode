@@ -1,3 +1,5 @@
+import { resolvePoint, curriculum } from '../core/curriculum.js';
+
 const ocStorage='ocx.level8.';
 function remember(key,value){
   try{localStorage.setItem(ocStorage+key,String(value));return true}catch{return false}
@@ -16,8 +18,8 @@ function savedIssues(){
 
 const key='opencodex.course.v1';
 const validId=n=>Number.isSafeInteger(n)&&n>0;
-const index=n=>Number.isInteger(n)&&n>=0&&n<100;
-const stages=['lesson','selection','check','projects','contribution'];
+// A legacy selection opens the panel but never supersedes lesson progress.
+const stages=['selection','lesson','check','projects','contribution'];
 let memory;
 
 /** Read legacy badge-only records without ever writing the verification seed. */
@@ -37,21 +39,23 @@ function read(){
   for(let n=1;n<=9;n++){
     if(raw.badges?.[n]===true&&(n!==8||state.pr))state.badges[n]=true;
     if(state.badges[n])continue;
-    const point=raw.positions?.[n];
-    if(!point||point.page>=(n===1||n>=8?1:4)||!index(point.page)||!index(point.step)||!stages.includes(point.stage))continue;
-    // Levels 2 and 3 have a single multi-step check on the last page.
-    if(point.stage==='check'&&(n===2||n===3)&&(point.page!==3||point.step>2))continue;
-    if((n===1||n===9)&&point.step!==0)continue;
-    if(point.stage!=='check'&&point.step!==0)continue;
-    if((point.stage==='projects'&&n!==1)||(['selection','contribution'].includes(point.stage)&&n!==8))continue;
-    state.positions[n]={page:point.page,step:point.step,stage:point.stage};
+    const point=resolvePoint(n,raw.positions?.[n],raw.version!==3);
+    if(point)state.positions[n]=point;
+  }
+  if(['C','Python'].includes(raw.rehearsal?.language)&&Number.isInteger(raw.rehearsal.step)&&
+     raw.rehearsal.step>=0&&raw.rehearsal.step<=4)state.rehearsal=raw.rehearsal;
+  if(!state.badges[8]){
+    const selected=Number(recalled('issue'));
+    const legacyClaim=raw.version!==3&&(validId(selected)||savedIssues().length||
+      ['selection','contribution'].includes(state.positions[8]?.stage));
+    if(raw.panelOpen===true||legacyClaim)state.panelOpen=true;
   }
   state.level=nextLevel(state);
   if(validId(raw.date)&&raw.date<=Date.now()&&Object.keys(state.badges).length===9)state.date=raw.date;
   state.updatedAt=validId(raw.updatedAt)&&raw.updatedAt<=Date.now()?raw.updatedAt:0;
   return state;
 }
-function empty(){return {version:2,level:1,badges:{},positions:{}}}
+function empty(){return {version:3,level:1,badges:{},positions:{}}}
 function nextLevel(state){
   for(let n=1;n<=9;n++)if(!state.badges[n])return n;
   return 10;
@@ -82,7 +86,8 @@ function checkpoint(n,page,stage='lesson',step=0){
     if(state.badges[n])return false;
     const old=state.positions[n];
     const rank=p=>p.page*1000+stages.indexOf(p.stage)*100+p.step;
-    const point={page,stage,step};
+    const point=resolvePoint(n,{topic:curriculum[n]?.[page]?.id,stage,step});
+    if(!point)return false;
     if(old&&rank(old)>=rank(point))return false;
     state.positions[n]=point;
   });
@@ -93,6 +98,7 @@ function award(n,proof){
     if(state.badges[n])return false;
     if(n===8){
       if(proof?.verified!==true||!validId(proof.pr))return false;
+      delete state.panelOpen;
       state.pr=proof.pr;
       state.proof=proof;
     }

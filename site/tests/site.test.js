@@ -13,6 +13,7 @@ test('build all pages with the production URL and local assets',async t=>{
   t.after(()=>rm(dir,{recursive:true,force:true}));
   for(const section of ['','contributors/','privacy/','credits/','terms/','storage/','feedback/']){
     const page=await readFile(join(dir,section,'index.html'),'utf8');
+    assert.ok(page.includes('class="discord-help" href="https://discord.gg/UKW8YWqHv" target="_blank" rel="noopener noreferrer"'));
     assert.ok(page.includes('rel="canonical" href="'+origin+'/'+section+'"'));
     assert.ok(page.includes('property="og:image" content="'+origin+'/opencodex-card.png"'));
     assert.doesNotMatch(page,/__SITE_ORIGIN__|chatgpt\.site/);
@@ -23,6 +24,7 @@ test('build all pages with the production URL and local assets',async t=>{
     }
   }
   const app=await readFile(join(dir,'routes.js'),'utf8');
+  assert.doesNotMatch(await readFile(join(dir,'app.js'),'utf8'),/skipLevel8/);
   assert.equal(app.match(/const levelRoutes = \[(.*?)\]/)[1].split(',').length,9);
   const shots=await readFile(join(dir,'github-images.js'),'utf8');
   for(const name of Object.keys(JSON.parse(shots.match(/const sources=(.*);/)[1])))await access(join(dir,'github',name+'.png'));

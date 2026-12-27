@@ -1,3 +1,4 @@
+import { challenges } from './challenges.js';
 import { apiRoot, githubRequest, issueFile } from './github.js';
 
 const day=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -9,10 +10,11 @@ function normalize(raw){
   const langs=labels.map(l=>l.match(/^language:(.+)$/i)?.[1].trim().toLowerCase()).filter(Boolean);
   const title=typeof raw.title==='string' && raw.title.trim() || 'Untitled issue';
   const file=issueFile(raw);
-  if(!langs.length && file){
-    const language={py:'python',c:'c',cpp:'cpp',js:'javascript',java:'java'}[file.split('.').pop()];
-    if(language) langs.push(language);
-  }
+  const task=challenges[raw.number];
+  if(!task||task.file!==file)return null;
+  const language=file.startsWith('C/')?'c':'python';
+  if(langs.length&&!langs.includes(language))return null;
+  langs.splice(0,langs.length,language);
   const people=Array.isArray(raw.assignees)?raw.assignees:null;
   const who=people?.map(p=>p?.login).filter(v=>typeof v==='string' && v);
   const status=!people?'Check GitHub':

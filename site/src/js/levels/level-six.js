@@ -1,74 +1,57 @@
-import { portfolioLevel } from '../components/portfolio.js';
-
-// Continue the simulated portfolio. Only the practice branches have a conflict.
-const levelSix = (() => {
-  const list='git branch', create='git branch feature/about', about='git switch feature/about';
-  const main='git switch main', contact='git switch -c feature/contact';
-  const saveAbout='git commit -m "Add About page"', saveContact='git commit -m "Add Contact page"';
-  const mergeAbout='git merge feature/about', mergeContact='git merge feature/contact';
-  const remove='git branch -d feature/about', stage='git add README.md', finish='git commit';
-  const pages = [
-    ['Create a branch',
-      'A <strong>branch</strong> lets you try an idea without changing <strong>main</strong>, the main version of your project. Give it a clear name like <strong>feature/about</strong> for your About page.',
-      [[list,'List branches. A star marks the current one.'],[create,'Create the branch and stay on main'],[about,'Move to the new branch']]],
-    ['Work on two features',
-      'Commit your About page first. Then switch back to <strong>main</strong> to start the Contact page. That way, each branch has just one new page.',
-      [[main,'Go back to main'],[contact,'Create and switch in one step']]],
-    ['Merge into main',
-      'A <strong>merge</strong> brings changes into the branch you’re on. Once both pages are committed, switch to <strong>main</strong> and merge each branch.',
-      [[mergeAbout,'Add the About page'],[mergeContact,'Add the Contact page'],[remove,'Delete the merged About branch']],
-      'If only About changed, main moves ahead (fast-forward). For Contact, Git compares both branches with their shared starting point (three-way merge).'],
-    ['Fix a merge conflict',
-      'Two branches changed the same line in <strong>README.md</strong>. Git paused the merge. Keep the words you want, remove the markers and save the file.',
-      [['&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD','Your version starts here'],['=======','The other version starts here'],['&gt;&gt;&gt;&gt;&gt;&gt;&gt;','The other version ends here']],
-      'Run <code>git add README.md</code> to stage the fix. Then run <code>git commit</code> to finish the merge.']
-  ];
-  function example(n){
-    const [,,commands,note]=pages[n];
-    const rows=commands.map(([command,meaning])=>
-      '<div><dt><code>'+command+'</code></dt><dd>'+meaning+'</dd></div>'
-    ).join('');
-    const diagram = n===1 ? `<svg style="display:block;width:100%;height:auto;max-width:22rem;margin:.7em auto .9em" viewBox="0 0 310 76" role="img" aria-label="Both feature branches start at the same commit on main.">
-      <g fill="none" stroke-width="3">
-        <path d="M16 38H74C98 38 92 14 122 14H145" stroke="#205de2"/>
-        <path d="M74 38C98 38 92 62 122 62H145" stroke="#0c8599"/>
-        <circle cx="74" cy="38" r="6" fill="white" stroke="#173767"/>
-        <circle cx="145" cy="14" r="5" fill="white" stroke="#205de2"/>
-        <circle cx="145" cy="62" r="5" fill="white" stroke="#0c8599"/>
-      </g>
-      <g font-family="monospace" font-weight="bold" font-size="15">
-        <text x="16" y="28" fill="#173767">main</text>
-        <text x="160" y="19" fill="#164dbd">feature/about</text>
-        <text x="160" y="67" fill="#08677b">feature/contact</text>
-      </g></svg>` : '';
-    return diagram+'<dl class="git-reference">'+rows+'</dl>'+(note?'<div class="setup-note">'+note+'</div>':'');
-  }
-
-  const rounds = [
-    [
-      ['Current branch · main','Create the About branch. Stay on main.',[about,create,list],create],
-      ['* main\n  feature/about','Switch to the About branch.',[about,main,create],about],
-      ['feature/about · about.html staged','Save the About page.',[list,main,saveAbout],saveAbout]
+export default [
+  {
+    id:'features',title:'Try an idea on a branch',
+    intro:'A branch is a place to try a change. Your usual version, main, stays as it was.',
+    actions:[
+      ['In hello-world, check that your work is saved.','On branch main\nworking tree clean','git status'],
+      ['Make a branch called wave and switch to it.','You are now on wave.','git switch -c wave'],
+      ['Add this line below the first puts in hello.c and save the file.','The program will print two lines.','puts("Hi, Sam!");'],
+      ['Save the change in Git.','Only wave has the second greeting.','git add hello.c\ngit commit -m "Say hi to Sam"'],
+      ['Switch back to main. Open hello.c.','The extra line is gone here. It is still safe on wave.','git switch main'],
+      ['Start a second branch from main.','This one is for a note in the README.','git switch -c note'],
+      ['Add “Run hello to see a greeting” to README.md. Save and commit it.','The note branch has the new sentence.','git add README.md\ngit commit -m "Add a run tip"']
     ],
-    [
-      ['feature/about · About page committed','Switch back to main before you start Contact.',[about,main],main],
-      ['* main\n  feature/about','Create the Contact branch and switch to it.',[contact,'git branch feature/contact',about],contact],
-      ['feature/contact · contact.html staged','Save the Contact page.',[saveAbout,main,saveContact],saveContact]
-    ],
-    [
-      ['feature/contact · Contact page committed','Switch to the branch that will get both pages.',[main,about,list],main],
-      ['* main\n  feature/about\n  feature/contact','Merge the About page first.',[mergeContact,mergeAbout,remove],mergeAbout],
-      ['main · Fast-forward complete\n+ about.html','Bring in the Contact page too.',[contact,mergeAbout,mergeContact],mergeContact],
-      ['main · Merge complete\nabout.html   contact.html','Delete the merged About branch.',[remove,create,about],remove]
-    ],
-    [
-      ['test/title · # My portfolio\ntest/name  · # Sam\nCurrent branch · test/title','Merge the two test branches.',[main,'git merge test/name','git switch test/name'],'git merge test/name'],
-      ['README.md\n<<<<<<< HEAD\n# My portfolio\n=======\n# Sam\n>>>>>>> test/name','Choose one heading that keeps the name and the title.',['# Sam','# My portfolio','# My portfolio by Sam'],'# My portfolio by Sam'],
-      ['README.md · Saved\n# My portfolio by Sam','Stage the fix.',[stage,'git add about.html',finish],stage],
-      ['README.md · Fix staged\nMerge in progress','Finish the merge.',[list,finish,main],finish]
+    hint:'To see where you are, run git branch. The star marks your current branch.',
+    checks:[
+      ['Which branch says hi to Sam?',['main','wave'],1,'You added the second greeting on wave.'],
+      ['Which branch has the new README sentence?',['note','wave'],0,'You put the run tip on note.']
     ]
-  ];
-  return portfolioLevel(6,pages,example,rounds);
-})();
-
-export { levelSix };
+  },
+  {
+    id:'merge',title:'Bring both changes together',
+    intro:'A merge brings changes into the branch you’re on. We want both changes in main.',
+    actions:[
+      ['Go back to main.','Your original Hello World is here.','git switch main'],
+      ['Bring in the extra greeting.','hello.c now has two puts lines.','git merge wave'],
+      ['Bring in the note. Accept the suggested message if an editor opens.','The README now has the run tip.','git merge note'],
+      ['Look at the history.','The lines show where the two branches joined. Press q to leave the list.','git log --oneline --graph --all'],
+      ['You can remove the wave branch now that its work is in main. Check hello.c again.','The second greeting stays in main.','git branch -d wave']
+    ],
+    hint:'If Git refuses to remove a branch, leave it alone and check whether its work reached main.',
+    checks:[
+      ['Where should you be before bringing wave into main?',['wave','main'],1,'Start on the branch that will receive the change.'],
+      ['What does main have after both merges?',['The extra greeting and the note','Only the note'],0,'One change was in hello.c and the other in README.md.'],
+      ['Which command shows how the branches joined?',['git status','git log --oneline --graph --all'],1,'Look for the word graph.']
+    ]
+  },
+  {
+    id:'conflict',title:'Two edits to the same line',
+    intro:'When two people change the same line, Git may ask you to choose. This is a conflict.',
+    context:'Practice here',
+    actions:[
+      ['Imagine two friends editing a spare copy of hello.c.','Both start with puts("Hello, World!");'],
+      ['Sam changes the greeting on one branch.','puts("Hello, Sam!");'],
+      ['Jo changes the same line on another branch.','puts("Hello, Jo!");'],
+      ['Look at how Git shows the two choices. The lines of symbols separate them.','<<<<<<< HEAD\nputs("Hello, Sam!");\n=======\nputs("Hello, Jo!");\n>>>>>>> jo'],
+      ['Replace the whole block with one greeting for both friends. Remove the symbols too.','puts("Hello, Sam and Jo!");'],
+      ['Tell Git you finished choosing.','You should see a clean status.','git add hello.c\ngit commit -m "Greet both friends"\ngit status'],
+      ['Try the other choice. Imagine starting the merge again with no unsaved edits. Stop it before saving.','Use the button below to go back to the two separate greetings.']
+    ],
+    hint:'Finish the current merge or stop it with git merge --abort before starting another.',
+    checks:[
+      ['Which line greets both friends?',['<<<<<<< HEAD','puts("Hello, Sam and Jo!");'],1,'Keep the greeting. Remove the symbols Git added.'],
+      ['You saved the combined line. What next?',['Select hello.c and commit','Start another merge'],0,'Save the choice you just made in Git.'],
+      ['Which command stops an unfinished merge?',['git merge --abort','git merge jo'],0,'Abort means stop.']
+    ]
+  }
+];

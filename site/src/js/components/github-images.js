@@ -19,10 +19,10 @@ const githubExamples=(()=>{
     preview:['Preview a README','When editing on GitHub, open Preview to see how your README looks. Try the link.']
   };
   const pages={
-    '2-1':['repo'], '2-2':['repo','files'], '2-3':['files','repo'],
-    '5-0':['new','quick'], '5-1':['quick','clone'], '5-2':['repo','files'], '5-3':['clone','preview'],
-    '7-0':['issues','label','assigned'], '7-1':['fork','clone'], '7-2':['preview','changes'],
-    '7-3':['compare','pr','changes','checks'], '8-0':['assigned','checks']
+    '2-1':['repo','files'], '5-0':['new','quick'], '5-1':['quick','repo','files'], '5-2':['clone','preview'],
+    '7-0':['issues','label'], '7-1':['fork','clone'], '7-2':['preview','compare','pr','changes'],
+    '7-3':['changes','checks'], '8-0':['issues','assigned'], '8-1':['fork','clone'],
+    '8-2':['compare','pr','changes'], '8-3':['checks']
   };
   function open(items,i=0){
     const key=items[i], [title,desc]=shots[key];
@@ -34,6 +34,7 @@ const githubExamples=(()=>{
       '<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>',
       (i?'<button class="shot-prev">Previous</button>':'')+
       '<button class="btn primary shot-next">'+(i+1===items.length?'Back to lesson':'Next image')+'</button>');
+    panel.querySelector('.github-example img').alt=title;
     panel.querySelector('figcaption').textContent=desc;
     if(i) panel.querySelector('.shot-prev').onclick=()=>open(items,i-1);
     panel.querySelector('.shot-next').onclick=()=>i+1<items.length?open(items,i+1):dialog.close();
