@@ -20,7 +20,7 @@ Learn contribution flow in a beginner-friendly way: read an issue, fix it, and s
 
 1. Comment `/claim` on an open issue. Wait until GitHub shows you as the assignee.
 2. Fork the repository. Change only the file linked in the issue, on your own branch.
-3. In [OpenCodeX](https://opencodex-first-pr.impressivecube5.chatgpt.site/#issues), open **My contribution**, select your issue and copy the PR text.
+3. In [OpenCodeX](https://opencodex-seven.vercel.app/#issues), open **My contribution**, select your issue and copy the PR text.
 4. Open a pull request to `silven-mohan/OpenCode` on `main`. Paste the text into the description on its own lines. It includes `Fixes #16` (with your issue number) and a hidden browser code. Keep your own summary of the fix. If you already opened a PR, edit its description.
 5. Open **Checks** on the PR. The first run may need approval from a maintainer. If a check fails, open the failed step, fix the code and push to the same branch.
 6. Return to the same browser and select **Verify my contribution**. Passing checks earn the badge. A maintainer reviews and merges separately.

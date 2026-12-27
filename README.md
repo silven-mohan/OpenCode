@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://opencodex.figma.site"><img src="https://img.shields.io/badge/Website-Live-brightgreen?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
+  <a href="https://opencodex-seven.vercel.app/"><img src="https://img.shields.io/badge/Website-Live-brightgreen?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/Contributions-Welcome-blue?style=for-the-badge&logo=github&logoColor=white" alt="Contributing"></a>
   <a href="./LICENSE.md"><img src="https://img.shields.io/badge/License-See%20LICENSE.md-orange?style=for-the-badge" alt="License"></a>
   <img src="https://img.shields.io/badge/Languages-C%20%7C%20Python-purple?style=for-the-badge&logo=code&logoColor=white" alt="Languages">
@@ -113,7 +113,7 @@ Open-source contribution can feel overwhelming for beginners because of:
 
 Visit the OpenCodeX platform here:
 
-👉 **[https://opencodex.figma.site](https://opencodex.figma.site)**
+👉 **[https://opencodex-seven.vercel.app/](https://opencodex-seven.vercel.app/)**
 
 ---
 
