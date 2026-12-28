@@ -13,7 +13,7 @@ Records belong to the current origin and browser profile. No course account or s
 
 Version 3 keeps the original key. The name is a display string of up to 70 characters. The optional profile is normalized to a LinkedIn personal profile URL. Numeric level keys in badges map to true for completed levels. The derived level is the first incomplete level, with 10 representing completion.
 
-Positions map unfinished level numbers to a stable topic ID, derived zero-based page and zero-based action or check step plus a stage of lesson, selection, check, projects or contribution. Earlier rounds and questions are implicitly complete. Earning a badge removes that position. The date and updatedAt fields are epoch milliseconds. The pr field identifies the verified PR. New verification also stores proof with verified, issue, pr, login, merged and run fields.
+Positions map unfinished level numbers to a stable topic ID, derived zero-based page and zero-based action or check step plus a stage of lesson, selection, check, projects, practical or contribution. Earlier rounds and questions are implicitly complete. Earning a badge removes that position. The date and updatedAt fields are epoch milliseconds. The pr field identifies the verified PR. New verification also stores proof with verified, issue, pr, login, merged and run fields.
 
 The optional rehearsal object records C or Python and the next greeting step (0–4). panelOpen records whether to reopen My contribution. Neither is evidence of completion. No local source, shell output or credentials are collected.
 
@@ -26,3 +26,9 @@ The reader normalizes legacy records in memory and writes version 3 on the next 
 Each write reads the current record, applies the individual action and rejects backwards checkpoints. Other tabs refresh their landing action on storage events. LocalStorage has no transaction spanning a read and a write. Avoid editing the same profile in two tabs simultaneously.
 
 Invalid JSON falls back to a fresh view. When storage is blocked, memory can retain lesson changes for this document only. PR verification requires persistent browser storage. Never include stored records or markers in public bug reports.
+
+## Practice fields
+
+Version 3 accepts additive optional fields. The first map holds one boolean per answered topic and check index, such as journey.1. Repeating a check leaves that result unchanged. A practical step records the furthest validated transition within the final topic. The step determines the simulated snapshot. Restart replays the exercise without deleting that high-water mark. No simulated code, commit message, review reply, terminal line or editable summary is persisted. Reopening an unfinished writing step requires re-entering the text.
+
+Optional Level 8 reflection stores the verified PR number and up to two short answers in reflection.answers. Clear in the summary removes these answers. Do not enter secrets. Existing badges do not require retroactive evidence. The course key and separate verification keys are unchanged.

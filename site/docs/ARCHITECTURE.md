@@ -26,7 +26,7 @@ sequenceDiagram
   participant B as Badge dialog
   UI->>S: Read validated position
   UI->>S: Save next topic or question
-  UI->>S: Award after grading or verification
+  UI->>S: Check final practical evidence or GitHub verification
   S->>S: Derive next incomplete level and completion date
   UI->>B: Animate medal
 ```
@@ -36,3 +36,5 @@ sequenceDiagram
 The greeting rehearsal stores only language and step. The task guide renders commands from the local challenge catalogue. The Level 8 board owns one live list. Both views use the normalized entries from the issues service. The GitHub service owns repository URLs, receipt generation and PR checks. The contributor page separately refreshes public contributors.
 
 The certificate reads earned badges, reuses the medal SVG and generates a canvas locally. The download module encodes PDF or PNG. The sharing module prepares a caption and file and offers a manual fallback.
+
+The check adapter in core/checks.js builds independent option objects and alternate review cases. Components in guidance.js, practical.js and summary.js render guided cases, deterministic simulations and private drafting. The accepted transitions in levels/simulations.js form a linear path with explicit restart and abort controls. A wrong response leaves the current state unchanged. Storage validates the topic and practical frontier before app.js shows an award. Level 8 keeps its separate proof path.

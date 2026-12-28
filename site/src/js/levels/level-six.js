@@ -22,8 +22,8 @@ export default [
     intro:'A merge brings changes into the branch you’re on. We want both changes in main.',
     actions:[
       ['Go back to main.','Your original Hello World is here.','git switch main'],
-      ['Bring in the extra greeting.','hello.c now has two puts lines.','git merge wave'],
-      ['Bring in the note. Accept the suggested message if an editor opens.','The README now has the run tip.','git merge note'],
+      ['Bring in the extra greeting. A fast-forward moves main to wave because main had no separate changes.','hello.c now has two puts lines.','git merge wave'],
+      ['Bring in the note. A merge commit joins the separate greeting and note histories. Accept the suggested message if an editor opens.','The README now has the run tip.','git merge note'],
       ['Look at the history.','The lines show where the two branches joined. Press q to leave the list.','git log --oneline --graph --all'],
       ['You can remove the wave branch now that its work is in main. Check hello.c again.','The second greeting stays in main.','git branch -d wave']
     ],
@@ -37,7 +37,7 @@ export default [
   {
     id:'conflict',title:'Two edits to the same line',
     intro:'When two people change the same line, Git may ask you to choose. This is a conflict.',
-    context:'Practice here',
+    context:'Practice here · Simulation',
     actions:[
       ['Imagine two friends editing a spare copy of hello.c.','Both start with puts("Hello, World!");'],
       ['Sam changes the greeting on one branch.','puts("Hello, Sam!");'],
@@ -49,7 +49,7 @@ export default [
     ],
     hint:'Finish the current merge or stop it with git merge --abort before starting another.',
     checks:[
-      ['Which line greets both friends?',['<<<<<<< HEAD','puts("Hello, Sam and Mira!");'],1,'Keep the greeting. Remove the symbols Git added.'],
+      ['Which line greets both friends?',['puts("Hello, Sam!");','puts("Hello, Sam and Mira!");'],1,'Keep the greeting. Remove the symbols Git added.'],
       ['You saved the combined line. What next?',['Select hello.c and commit','Start another merge'],0,'Save the choice you just made in Git.'],
       ['Which command stops an unfinished merge?',['git merge --abort','git merge mira'],0,'Abort means stop.']
     ]

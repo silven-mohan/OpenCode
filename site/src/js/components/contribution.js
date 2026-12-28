@@ -16,7 +16,9 @@ function contributionPanel(getIssues,picked,practice,refresh,warning){
       '<div class="pr-text"><div><b></b><span> + browser code</span></div><button id="copy-pr">Copy PR text</button></div>'+
       '<details class="device-tip"><summary>What gets copied?</summary><code></code></details><p>Come back to this browser after you open your PR.</p>'+
       '<button class="btn primary" id="verify-pr">Verify my contribution</button>'+
-    '</div><p id="validation-status" role="status"></p></div>');
+    '</div><details><summary>Troubleshoot verification</summary>'+
+    '<p>Approval pending? Wait for a maintainer. Check that only the PR author is assigned. In Files changed keep just the linked file. Fix the first compiler error, compare output with What to test and push to the same branch. Wait for checks on the latest commit.</p>'+
+    '<p>Missing browser code? Return to the original browser and copy both lines again. If the API is unavailable, retry later with this selection.</p></details><p id="validation-status" role="status"></p></div>');
   const find=s=>panel.querySelector(s);
   const choice=find('#task-choice'),copy=find('#copy-pr'),verify=find('#verify-pr');
   const status=find('#validation-status'),code=find('.device-tip code'),steps=find('.submit-steps');

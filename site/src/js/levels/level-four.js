@@ -22,7 +22,7 @@ export default [
     actions:[
       ['Choose just the C file. The add command selects it.','hello.c is ready. README.md is still waiting.','git add hello.c'],
       ['Look at what you picked. A diff shows what changed.','Look for a line with puts("Hello, World!").','git diff --staged'],
-      ['Compare that with edits you have not picked.','A blank result is fine. You already picked hello.c.','git diff'],
+      ['Compare that with edits you have not picked.','A blank result is fine. You already picked hello.c. Untracked files appear in status but not in this diff.','git diff'],
       ['Run git status in hello-world. If you want every change listed, use git add . to stage changes in this folder and its subfolders.','The dot means “here”. Check that only hello.c, README.md and .gitignore are staged.','git status\ngit add .\ngit diff --staged']
     ],
     hint:'To pick only specific files, name them explicitly, like git add README.md .gitignore. Leave out secrets and unrelated edits.',
@@ -42,7 +42,7 @@ export default [
     ],
     hint:'The newest save is at the top. If Git says nothing to commit, save hello.c and select it again.',
     checks:[
-      ['You changed World to Sam. Which note explains the change?',['Stuff','Greet Sam'],1,'Choose the note that names the change.'],
+      ['You changed World to Sam. Which note explains the change?',['Update program','Greet Sam'],1,'Choose the note that names the change.'],
       ['Where does Git show the newest save?',['At the top','At the bottom'],0,'Read the list from newest to oldest.']
     ]
   },

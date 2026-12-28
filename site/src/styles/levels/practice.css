@@ -1,0 +1,39 @@
+main.level-nine #topic{font-size:min(5.6vw,7svh,5rem)}
+.goal,.snapshot,.lab pre{background:#eff6ff;border-radius:12px;color:#183e72;padding:.8rem 1rem;margin:.8rem 0;font-size:.96rem;line-height:1.45}
+.snapshot{display:flex;gap:.6rem;flex-wrap:wrap}
+.snapshot span{flex:1 1 6rem}
+.lab,.goal,.snapshot,.assignment,.follow{overflow-wrap:anywhere;min-width:0}
+.lab label,.lab blockquote,.lab details,.goal details{display:block;margin:.8rem 0;line-height:1.4}
+.lab textarea,.lab select,.follow select{display:block;width:100%;padding:.65rem;border:1px solid #7795ba;border-radius:.6rem;color:var(--ink);font:inherit;background:white;margin:.4rem 0;min-width:0}
+.lab input[type=checkbox]{vertical-align:middle;margin-right:.65rem}
+.lab pre,.follow details pre{white-space:pre-wrap;overflow:auto;max-height:40vh}
+.lab [role=status]{color:#844411;font-weight:600;margin:.65rem 0}
+.lab .reset,.goal button,.lab button:not(.choice,.btn){color:#124aba;padding:.7rem;text-decoration:underline}
+.lab summary,.goal summary{cursor:pointer;color:#164db3;font-weight:bold;padding:.4rem}
+.lab .choice,.assignment .choice{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.lab :focus-visible,.goal :focus-visible,.follow :focus-visible{outline:3px solid #174ec0;outline-offset:2px}
+.lab .btn{margin:.4rem}
+fieldset.lab{border:0;margin-top:1rem}
+@media(prefers-reduced-motion:no-preference){.snapshot{animation:awardIn .35s both}}
+.guided{margin-block:.8em;color:#183e72}
+.guided button{padding:.45em .8em;border:1px solid #7795ba;border-radius:.6em;margin:.35em .35em .35em 0}
+.topic-actions button:disabled{opacity:.55;cursor:default}
+.lab pre{tab-size:2}
+.follow label input{display:block;width:100%;border:1px solid #7795ba;border-radius:.5rem;padding:.7rem;font:inherit}
+
+/* Keep graded choices legible through hover, focus and automatic progression. */
+[data-answer=correct]{--answer-bg:#dcfce7;--answer-edge:#15803d;--answer-text:#14532d}
+[data-answer=incorrect]{--answer-bg:#fee2e2;--answer-edge:#dc2626;--answer-text:#991b1b}
+body :is(#panel,.speech) [data-answer]{
+  background:var(--answer-bg);color:var(--answer-text);border-color:var(--answer-edge);
+  box-shadow:inset 0 0 0 1px var(--answer-edge);opacity:1;border-radius:.6rem;
+}
+body #panel .project[data-answer] .detail{color:inherit}
+body #panel .lab form[data-answer]{padding:.65rem}
+body #panel .lab form[data-answer] :is(textarea,input){opacity:1}
+body #panel button[data-answer] code{color:inherit}
+.greeting-state{display:grid;gap:.45rem;margin-top:.85rem}
+.greeting-state div{background:white;border:1px solid #c3d7fc;border-radius:.6rem;padding:.55rem .75rem}
+.greeting-state dt{font-size:.9em;font-weight:700;color:#174e9c}
+.greeting-state dd{margin:0}
+.greeting-state code{font-size:.95em}

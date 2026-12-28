@@ -1,3 +1,4 @@
+import { simulations } from '../levels/simulations.js';
 import { resolvePoint, curriculum } from '../core/curriculum.js';
 
 const ocStorage='ocx.level8.';
@@ -19,7 +20,7 @@ function savedIssues(){
 const key='opencodex.course.v1';
 const validId=n=>Number.isSafeInteger(n)&&n>0;
 // A legacy selection opens the panel but never supersedes lesson progress.
-const stages=['selection','lesson','check','projects','contribution'];
+const stages=['selection','lesson','check','projects','contribution','practical'];
 let memory;
 
 /** Read legacy badge-only records without ever writing the verification seed. */
@@ -30,6 +31,9 @@ function read(){
   try{raw=JSON.parse(raw)}catch{return empty()}
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return empty();
   const state=empty();
+  for(const [id,result] of Object.entries(raw.first||{})){
+    if(typeof result==='boolean' && /^[a-z-]+\.\d+$/.test(id))state.first[id]=result;
+  }
   if(typeof raw.name==='string'&&raw.name.length<=70)state.name=raw.name.trim();
   if(typeof raw.profile==='string')state.profile=linkedinProfile(raw.profile)||'';
   if(validId(raw.pr)){
@@ -42,6 +46,9 @@ function read(){
     const point=resolvePoint(n,raw.positions?.[n],raw.version!==3);
     if(point)state.positions[n]=point;
   }
+  const notes=raw.reflection;
+  if(state.pr&&notes?.pr===state.pr&&Array.isArray(notes.answers)&&notes.answers.length===2&&
+    notes.answers.every(s=>typeof s==='string'&&s.length<=400))state.reflection=notes;
   if(['C','Python'].includes(raw.rehearsal?.language)&&Number.isInteger(raw.rehearsal.step)&&
      raw.rehearsal.step>=0&&raw.rehearsal.step<=4)state.rehearsal=raw.rehearsal;
   if(!state.badges[8]){
@@ -55,7 +62,7 @@ function read(){
   state.updatedAt=validId(raw.updatedAt)&&raw.updatedAt<=Date.now()?raw.updatedAt:0;
   return state;
 }
-function empty(){return {version:3,level:1,badges:{},positions:{}}}
+function empty(){return {version:3,level:1,badges:{},positions:{},first:{}}}
 function nextLevel(state){
   for(let n=1;n<=9;n++)if(!state.badges[n])return n;
   return 10;
@@ -94,8 +101,15 @@ function checkpoint(n,page,stage='lesson',step=0){
 }
 /** Store the badge and next resume level together before showing the medal. */
 function award(n,proof){
-  change(state=>{
+  return change(state=>{
     if(state.badges[n])return false;
+    if(!curriculum[n])return false;
+    if(n!==8){
+      const required=n===1?'projects':'practical';
+      if(state.positions[n]?.stage!==required||proof?.completed!==n)return false;
+      if(simulations[n]&&state.positions[n].step!==simulations[n].length-1)return false;
+      if(n===9&&(!state.badges[8]||state.pr!==proof.pr))return false;
+    }
     if(n===8){
       if(proof?.verified!==true||!validId(proof.pr))return false;
       delete state.panelOpen;
@@ -105,7 +119,7 @@ function award(n,proof){
     state.badges[n]=true;
     if(nextLevel(state)===10&&!state.date)state.date=Date.now();
     delete state.positions[n];
-  });
+  }).badges[n]===true;
 }
 function linkedinProfile(input){
   const raw=input.trim();

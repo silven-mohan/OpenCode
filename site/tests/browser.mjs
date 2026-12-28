@@ -1,13 +1,15 @@
 // Run separately against npm run dev. All external traffic is intercepted.
+import { checks, actions } from './answers.mjs';
 import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE||'playwright-core');
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
 try{
-  const page=await browser.newPage({reducedMotion:'reduce'});
+  const context=await browser.newContext({hasTouch:true,reducedMotion:'reduce'});
+  const page=await context.newPage();
   page.setDefaultTimeout(4000);
   const errors=[];
   page.on('pageerror',e=>{errors.push(e);console.error(e)});
-  const base='http://127.0.0.1:3000/';
+  const base='http://127.0.0.1:'+(process.env.PORT||3000)+'/';
   const c=process.env.TRACK==='C';
   const id=c?9:16,otherID=c?16:9;
   const file=c?'C/EvenNOddFinder.c':'Python/FactorsCalculator.py';
@@ -23,6 +25,8 @@ try{
     if(url.hostname!=='api.github.com'||offline)return route.abort();
     const path=url.pathname.split('/OpenCode')[1];
     const pr={number:99,body,user:{id:5,login:'ada'},state:'open',base:{repo:{full_name:'silven-mohan/OpenCode'},ref:'main'},head:{sha}};
+    if(!c){pr.state='closed';pr.merged_at='2026-01-01'}
+    if(scenario==='marker')pr.body='Fixes #'+id;
     const data={
       '/issues':[task,other,{...task,number:192,title:'Maintainer test',body:''}],['/issues/'+id]:task,'/pulls':[pr],'/pulls/99':pr,
       '/pulls/99/files':[{filename:scenario==='file'?'other.md':file,status:'modified'}],
@@ -59,6 +63,15 @@ try{
   await page.waitForSelector('.level-nine');
   assert.equal((await record()).badges[8],undefined);
   assert.equal((await record()).pr,undefined);
+  await page.locator('.guided button').filter({hasText:'failing case'}).click();
+  await click(next);
+  await click(next);
+  await page.locator('.practice-option').filter({hasText:'ran Hello'}).click();
+  await click('.proceed');
+  assert.match(await page.textContent('.known'),/Preview only/);
+  assert.equal(await page.locator('.lab textarea').last().inputValue(),'');
+  await click('#complete');
+  assert.ok(!(await record()).badges[9]);
   await page.evaluate(()=>localStorage.clear());
   await page.goto(base);
   await page.reload();
@@ -66,7 +79,10 @@ try{
   assert.equal(await page.textContent(start),'Start learning');
   await click('#byte');
   assert.ok(await page.isVisible('#bubble'));
-  await click(start);
+  await page.locator('[data-panel=tour]').tap();
+  await click('[data-panel=tour1]');
+  await click('[data-panel=tour2]');
+  await click('dialog [data-panel=learn]');
   await page.fill('#learner-name','Ada');
   await click('#learner-form button');
   await page.waitForSelector('#open-copy:visible');
@@ -76,10 +92,20 @@ try{
   await page.keyboard.press('Enter');
   assert.match(await page.textContent('#feedback'),/licence/);
   await click('[data-panel=correct]');
+  assert.equal((await record()).first['permissions.0'],false);
+  await click('[data-panel=projects]');
   await page.reload();
+  await click('[data-panel=grade]');
+  assert.equal(await page.locator('.review').count(),3);
   for(const i of [0,3,4])await click('.project input[value="'+i+'"]');
+  await click('[data-panel=grade]');
+  assert.ok(!(await record()).badges[1]);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'permission');
+  await page.selectOption('#permission','modify');
+  await page.selectOption('#notice','both');
   await page.emulateMedia({reducedMotion:'no-preference'});
   await click('[data-panel=grade]');
+  await page.waitForSelector('.awarded');
   await page.reload();
   assert.equal((await record()).badges[1],true);
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -87,10 +113,15 @@ try{
   assert.match(await page.textContent(start),/Level 2/);
   await click(start);
   await page.waitForSelector(next);
+  await click('.goal summary');
+  assert.match(await page.textContent('#git-copy .goal'),/public demo/);
+  await page.locator('.goal button').first().tap();
+  assert.ok(await page.textContent('.goal [role=status]'));
+  await click('.goal summary');
   const visited=new Set(['1']);
   async function practice(n){
     await page.waitForFunction(n=>document.querySelector('.page-count')?.textContent.startsWith('Level '+n+' '),n);
-    let resumed=false;
+    let resumed=false,aborted=false,failed=false;
     for(let count=0;count<100;count++){
       if(await page.isVisible('.awarded')||await page.isVisible('#task-choice'))return;
       if(!await page.isVisible('dialog')){
@@ -125,6 +156,10 @@ try{
         }
         const box=page.locator('#git-copy .follow');
         const step=await box.getAttribute('data-topic')+'-'+await box.getAttribute('data-action');
+        if(step==='history-1'||step==='history-0'){
+          const greeting=step==='history-1'?'Hello, Sam!':'Hello, World!';
+          assert.deepEqual(await box.locator('.greeting-state dd').allTextContents(),Array(3).fill('“'+greeting+'”'));
+        }
         if(step==='stage-3')assert.match(await box.locator('.sample-code').first().textContent(),/git add \./);
         if(step==='rules-0'){
           const tabs=box.locator('.repo-views button');
@@ -165,6 +200,19 @@ try{
         if(step==='sync-6')assert.match(await box.textContent(),/git fetch origin\ngit merge --ff-only origin.main/);
         if(step==='features-0')assert.equal(await box.locator('mark').textContent(),'On branch main');
         if(step==='post-0')assert.match(await page.textContent('#git-copy p'),/employers/);
+        if(step==='terminal-0'){
+          const shell=box.locator('select');
+          await shell.selectOption({label:'macOS · Terminal'});
+          await box.locator('details').last().locator('summary').click();
+          await box.locator('input').fill('git version 2.48.17');
+          assert.match(await box.locator('details').last().textContent(),/does not verify/);
+          assert.ok(!JSON.stringify(await record()).includes('2.48.17'));
+        }
+        if(step==='terminal-2'){
+          assert.match(await box.locator('.sample-code').first().textContent(),/clang/);
+          await box.locator('select').selectOption({label:'Windows · PowerShell'});
+          assert.match(await box.locator('.sample-code').first().textContent(),/gcc/);
+        }
         if(n===3&&await page.isVisible('.follow [data-preview]')){
           await click('.follow [data-preview]');
           assert.match(await page.textContent('#git-copy .follow > pre:last-of-type'),/Hello, World!/);
@@ -174,27 +222,132 @@ try{
           assert.match(await page.textContent('.task-guide'),c?/GCC/:/Python 3/);
           assert.ok((await page.textContent('.task-guide')).includes(file));
         }
+        if(await page.isVisible('.guided')){
+          assert.ok(await page.isDisabled(next));
+          const answer={
+            'journey-1':'Commit','terminal-1':'hello.c','identity-2':'--local','stage-2':'git status',
+            'restore-2':'Only the Word typo','publish-1':'Set the correct URL','sync-2':'origin/main',
+            'merge-0':'main','merge-1':'main','fork-2':'team/hello','review-0':'An ordinary edit',
+            'post-0':'I ran the failing case again'
+          }[step];
+          await page.locator('.guided').getByRole('button',{name:answer,exact:true}).tap();
+        }
         await click(next);
         continue;
       }
-      assert.equal(await page.locator('dialog input, dialog textarea').count(),0);
       const prompt=await page.textContent('#panelTitle');
-      await page.evaluate(()=>{
-        for(const b of document.querySelectorAll('.practice-option')){
-          b.click();
-          if(!b.isConnected||!b.closest('dialog').open)break;
-          if(!document.querySelector('#feedback').textContent)throw Error('Missing recovery hint');
+      const press=label=>page.locator('dialog').getByRole('button',{name:label,exact:true}).click();
+      if(await page.isVisible('.lab')){
+        assert.ok(!(await record()).badges[n]);
+        if(n===9){
+          await press('Finish summary');
+          const parts=page.locator('.lab textarea');
+          assert.equal(await parts.nth(0).inputValue(),'A condition missed zero');
+          assert.match(await parts.nth(3).inputValue(),/silven-mohan\/OpenCode\/pull\/99/);
+          await parts.nth(1).fill('I corrected the condition');
+          if(c){
+            await parts.nth(1).fill('My change merged');
+            await press('Preview');
+            assert.match(await page.textContent('.lab [role=status]'),/merge/);
+            await parts.nth(1).fill('I corrected the condition');
+          }
+          const correct=await parts.last().inputValue();
+          await parts.last().fill('I opened PR #100');
+          await press('Preview');
+          assert.match(await page.textContent('.lab [role=status]'),/link/);
+          await parts.last().fill(correct);
+          await press('Preview');
+          assert.ok(await page.isVisible('.lab pre'));
+          assert.ok(!(await page.textContent('.lab pre')).includes('<!--'));
+          await press('Copy');
+          await page.waitForFunction(()=>document.querySelector('.lab [role=status]').textContent);
+          await press('Edit');
+          for(const el of await page.locator('.lab input').all())await el.check();
+          await press('Finish summary');
+          continue;
         }
-      });
-      if(!resumed&&await page.isVisible('.practice-option')){
+        const i=(await record()).positions[n].step;
+        if(!failed){
+          await layout();
+          await page.keyboard.press('Escape');
+          await click(next);
+          await page.reload();
+          assert.equal(await page.textContent('#panelTitle'),prompt);
+          await click('.lab summary');
+          const wrong=await page.locator('.lab .choice').allTextContents();
+          await press(wrong.find(label=>label!==actions[n][i]));
+          assert.ok(await page.textContent('.lab [role=status]'));
+          failed=true;
+        }
+        if(await page.isVisible('.lab form .primary')){
+          await press('Check work');
+          assert.ok(await page.textContent('.lab [role=status]'));
+          if(n===4&&prompt.includes('Stage')){
+            await page.getByLabel('README.md',{exact:true}).check();
+            await press('Check work');
+            assert.ok(await page.getByLabel('README.md',{exact:true}).isChecked());
+            await page.getByLabel('README.md',{exact:true}).uncheck();
+          }
+          if(n===6&&!aborted){
+            await press('git merge --abort');
+            assert.match(await page.textContent('#panelTitle'),/Combine/);
+            await press('git merge lee');
+            await page.waitForSelector('.lab textarea');
+            aborted=true;
+          }
+          const edits={
+            'Greeting line':'puts("Hello, World!");','Commit message':'Fix greeting typo',
+            'Conflict block':'puts("Hello, Ada and Lee!");','Merged line':'puts("Hi, World.");',
+            'PR title':'Fix greeting spelling','What changed':'Added missing l in World',
+            'How you tested':'Compiled and ran hello','Review response':'Thanks, I added the period and ran hello again.'
+          };
+          for(const field of await page.locator('.lab textarea').all()){
+            await field.fill(edits[await field.evaluate(f=>f.parentNode.firstChild.textContent)]);
+          }
+          for(const el of await page.locator('.lab input').all()){
+            if(!/README|notes/.test(await el.evaluate(f=>f.parentNode.textContent)))await el.check();
+          }
+          await press('Check work');
+        }else{
+          if(n===7&&prompt.includes('direction')){
+            await press('you/hello:fix-hello ← team/hello:main');
+            assert.match(await page.textContent('.lab [role=status]'),/Reversed/);
+          }
+          if(n===7&&prompt.includes('updated')){
+            await press('Accept revision 1');
+            assert.match(await page.textContent('.lab [role=status]'),/newest/);
+          }
+          if(n===7&&prompt==='Update PR #12'){
+            await press('Open another PR');
+            assert.match(await page.textContent('.lab [role=status]'),/existing/);
+          }
+          if(n===2){
+            const target=page.locator('dialog').getByRole('button',{name:actions[n][i],exact:true});
+            for(let tabs=0;tabs<18&&!await target.evaluate(b=>b===document.activeElement);tabs++){
+              await page.keyboard.press('Tab');
+            }
+            assert.ok(await target.evaluate(b=>b===document.activeElement&&b.matches(':focus-visible')));
+            await page.keyboard.press('Enter');
+          }else await press(actions[n][i]);
+        }
+        await page.waitForSelector('.lab [data-answer=correct]',{state:'detached'});
+        continue;
+      }
+      if(!resumed){
         const saved=await record();
-        const after=await page.textContent('#panelTitle');
-        assert.notEqual(prompt,after);
+        const wrong=(await page.locator('.practice-option').allTextContents()).find(a=>a!==checks[prompt]);
+        await press(wrong);
+        assert.equal(await page.locator('.practice-option[data-answer=incorrect]').evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(254, 226, 226)');
+        assert.ok(await page.textContent('#feedback'));
         await page.reload();
         assert.deepEqual((await record()).positions,saved.positions);
-        assert.equal(await page.textContent('#panelTitle'),after);
+        assert.equal(await page.textContent('#panelTitle'),prompt);
         resumed=true;
       }
+      await press(checks[prompt]);
+      assert.equal(await page.locator('.practice-option[data-answer=correct]').evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(220, 252, 231)');
+      assert.match(await page.textContent('#feedback'),/Correct/);
+      await click('.proceed');
     }
     throw Error('Stuck at '+n);
   }
@@ -208,6 +361,7 @@ try{
   await click(start);
   const row='[data-issue="'+id+'"]',menu='#task-choice';
   await page.waitForSelector(row);
+  assert.match(await page.textContent(row),c?/Remainders/:/Divisors/);
   await layout();
   // Leave the level while a request is stalled and return to a new list.
   let release,started;
@@ -231,7 +385,7 @@ try{
   await page.getByRole('button',{name:'l',exact:true}).click();
   await page.getByRole('button',{name:'World',exact:true}).click();
   await page.getByRole('button',{name:'Run example'}).click();
-  assert.match(await page.textContent('.greeting-lab'),/Hello, World! ✓/);
+  await page.waitForSelector('.greeting-lab pre:text("Hello, World! ✓")');
   assert.ok(!(await record()).badges[8]);
   await click(row);
   assert.match(await page.textContent('#task-choice option:checked'),/Updated issue/);
@@ -286,7 +440,12 @@ try{
   await page.reload();
   await page.waitForSelector('#verify-pr');
   assert.equal(await page.textContent('.device-tip code'),body);
-  for(const [mode,pattern] of [['file',/Only change/],['failed',/didn’t pass/],['head',/changed while/]]){
+  task.assignees=[{login:'grace',id:6}];
+  await click('#verify-pr');
+  await page.waitForSelector('#verify-pr:enabled');
+  assert.match(await page.textContent('#validation-status'),/assigned/);
+  task.assignees=[{login:'ada',id:5}];
+  for(const [mode,pattern] of [['marker',/No matching/],['file',/Only change/],['failed',/didn’t pass/],['head',/changed while/]]){
     scenario=mode;
     await click('#verify-pr');
     await page.waitForSelector('#verify-pr:enabled');
@@ -299,10 +458,21 @@ try{
     }
   }
   scenario='ok';
+  task.state='closed';
+  if(c){
+    await click('#verify-pr');
+    await page.waitForSelector('#verify-pr:enabled');
+    assert.match(await page.textContent('#validation-status'),/closed/);
+    task.state='open';
+  }
   await click('#verify-pr');
   await page.waitForSelector('.proof-link');
   assert.equal((await record()).proof.issue,id);
+  assert.equal((await record()).proof.merged,!c);
   assert.equal((await record()).rehearsal.language,c?'C':'Python');
+  await click('.lab summary');
+  await page.getByLabel('What caused the bug?').fill('A condition missed zero');
+  await page.getByLabel('Which test showed your fix worked?').fill('Zero returned even');
   await click('.continue-level');
   await practice(9);
   assert.equal(visited.size,25);
@@ -372,6 +542,8 @@ try{
   await page.goto(base+'#linkedin');
   await page.waitForSelector('.speech.typing',{timeout:8000});
   await page.waitForSelector('.speech.typing',{state:'detached',timeout:8000});
+  await page.locator('.guided button').filter({hasText:'failing case'}).focus();
+  await page.keyboard.press('Enter');
   await page.locator(next).focus();
   await page.keyboard.press('Enter');
   assert.match(await page.textContent('#git-copy .follow b'),/2\/2/);
@@ -427,9 +599,27 @@ try{
   await page.keyboard.press('Enter');
   await page.waitForSelector('.practice-option');
   assert.match(await page.textContent('#panelTitle'),/throwaway/);
-  await page.locator('.practice-option').first().focus();
+  await page.getByRole('button',{name:'git restore hello.c',exact:true}).focus();
   await page.keyboard.press('Enter');
+  await click('.proceed');
   assert.match(await page.textContent('#panelTitle'),/amend/);
+  const peer=await page.context().newPage();
+  await peer.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await peer.goto(base+'#git-commands');
+  assert.match(await peer.textContent('#panelTitle'),/amend/);
+  await peer.keyboard.press('Escape');
+  await peer.locator('[data-lesson=back]').click();
+  assert.equal((await record()).positions[4].step,2);
+  await peer.close();
+  await page.goto(base+'#git-setup');
+  await page.waitForSelector('[data-topic=files]');
+  await page.evaluate(()=>document.documentElement.style.zoom='200%');
+  await layout();
+  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
+  await page.reload();
+  await page.locator(next).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.getAttribute('#git-copy .follow','data-action'),'1');
   assert.deepEqual(errors,[]);
   console.log('Course and certificate passed');
 }finally{await browser.close()}

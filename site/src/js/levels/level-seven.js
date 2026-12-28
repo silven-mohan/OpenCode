@@ -10,7 +10,7 @@ export default [
     hint:'Check the rules for each project. The /claim command works only where a project has set it up.',
     checks:[
       ['Which task is free?',['New picture','Fix the greeting'],1,'Mira already took the picture.'],
-      ['What do this team’s rules say?',['Ask to help and wait','Start both tasks'],0,'Check the Contributing tab.']
+      ['What do this team’s rules say?',['Ask to help and wait','Start after commenting'],0,'Check the Contributing tab.']
     ]
   },
   {
@@ -52,9 +52,9 @@ export default [
     intro:'A teammate reads your PR and asks for a small change. You can update the same PR.',
     actions:[
       ['The team asks for a period instead of an exclamation mark. Stay on fix-hello.','The new goal is Hello, World.'],
-      ['Another edit touches that line too. Choose the correct line and remove the conflict symbols.','puts("Hello, World.");'],
+      ['This is a normal review edit. Replace the exclamation mark and save.','puts("Hello, World.");'],
       ['Run it again. Save the change and push to the same branch.','The original PR now shows the new version.','git add hello.c\ngit commit -m "Use a period"\ngit push'],
-      ['Check the latest result and reply to your teammate.','“I ran the program again. It now prints Hello, World. with a period.”']
+      ['Check the latest result and reply to your teammate.','Compare “Done” with “Thanks! I ran the program again. It now prints Hello, World. with a period.”']
     ],
     hint:'If the PR looks unchanged, check you pushed fix-hello. You can keep the same PR.',
     checks:[

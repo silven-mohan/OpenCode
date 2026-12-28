@@ -1,3 +1,4 @@
+import { simulations } from '../levels/simulations.js';
 import git from '../levels/level-two.js';
 import setup from '../levels/level-three.js';
 import commands from '../levels/level-four.js';
@@ -8,7 +9,7 @@ import live from '../levels/contribution-topics.js';
 import linkedin from '../levels/level-nine.js';
 
 // Array order drives navigation. Persist IDs so a future reorder preserves meaning.
-export const curriculum=[null,[{id:'permissions',actions:[null],checks:[null]}],
+export const curriculum=[null,[{id:'permissions',actions:[null],checks:[['Which copy of Hello World is open source?',['A · I can only read the code.','B · I can use, read, change and share the code.'],1,'The licence permits use, changes and sharing.']]}],
   git,setup,commands,github,branches,team,live,linkedin];
 
 // Old page and check numbers refer to the original exercise, not the new screen.
@@ -38,6 +39,7 @@ export function resolvePoint(n,point,legacy=false){
   const topic=topics[page];
   if(!topic)return;
   let limit=0;
+  if(stage==='practical'&&n!==8&&n!==1&&page===topics.length-1)limit=simulations[n]?.length||1;
   if(stage==='lesson')limit=topic.actions.length;
   if(stage==='check')limit=topic.checks.length;
   if(n===1&&stage==='projects')limit=1;

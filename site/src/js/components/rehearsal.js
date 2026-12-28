@@ -1,3 +1,4 @@
+import { markAnswer, afterCorrect } from './answer.js';
 import { read, change } from '../services/storage.js';
 import { greeting, typo } from '../levels/hello.js';
 
@@ -18,6 +19,7 @@ export function rehearsal(container){
     const c=language==='C';
     const message=step>=3?greeting:typo;
     line('b',c?'hello.c':'hello.py');
+    line('div','Simulation · Input: none · Expected: Hello, World! · Actual: Hello, Word! · Record the difference below. Practice earns no badge.');
     line('pre',c?'puts("'+message+'");':'print("'+message+'")');
     const tasks=[
       ['We want “Hello, World!” What does the code say now?',[greeting,typo],1,'Look at the word between the comma and the !'],
@@ -32,9 +34,16 @@ export function rehearsal(container){
       const [question,choices,answer,hint]=tasks[step];
       line('div',question);
       choices.forEach((choice,i)=>{
-        line('button',choice).onclick=()=>{
-          if(i!==answer)feedback.textContent=hint;
-          else save({language,step:step+1});
+        line('button',choice).onclick=e=>{
+          markAnswer(e.currentTarget,i===answer);
+          if(i!==answer){feedback.textContent=hint;return}
+          feedback.textContent='Correct!';
+          const next={language,step:step+1};
+          change(record=>{record.rehearsal=next});
+          afterCorrect(lab,()=>{
+            draw(next);
+            lab.querySelector('button').focus({preventScroll:true});
+          });
         };
       });
       const feedback=line('span','');

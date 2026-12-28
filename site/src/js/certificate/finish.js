@@ -38,7 +38,7 @@ function styleMedal(svg,level,unique=false){
 
 const courseRecord=(()=>{
   const names=['Open Source Foundations','Git & Version Control','Git Setup','Basic Git Commands',
-    'GitHub Fundamentals','Branching & Merging','GitHub Collaboration','Open Source Contributor','LinkedIn Basics'];
+    'GitHub Fundamentals','Branching & Merging','GitHub Collaboration','Open Source Contributor','Contribution Summary'];
   const container=document.querySelector('#certificate');
   const earned=n=>Boolean(read().badges[n]);
   const complete=()=>nextLevel(read())===10;

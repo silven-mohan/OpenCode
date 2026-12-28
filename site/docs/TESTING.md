@@ -26,10 +26,14 @@ Each track uses its own temporary browser profile. The suite counts all 25 topic
 - With a mocked API, try delayed bot assignment, reassignment, closed tasks, rate limiting, failed jobs and changes to the head revision. Never create public test issues, comments or PRs.
 - Run a clean production build and follow the [deployment checks](DEPLOYMENT.md).
 
-## Preview Level 9
+## Preview Level 9 · Share Your Contribution
 
 With `npm run dev` running, open `http://localhost:3000/#issues` and enter `skipLevel8()` in the browser console. This navigates to Level 9 without awarding a Level 8 badge or creating a PR record. The shortcut is served only by the local development server and is absent from production builds.
 
 ## Separate learner pilot
 
-When five beginners are available, observe independent completion, then repeat fork, branch, commit and PR a week later without prompts. Aim for four independent successes in each session. Rework steps where two people get stuck and split any activity reaching 30 minutes. These are targets, not measured outcomes.
+Recruit five beginners for two sessions using the existing OpenCode practice context. Observe independent completion in session one. One week later ask each learner to repeat the simulated fork-to-PR workflow without prompts. Give unseen transfer questions and aim for at least 80% correct. Target four of five independent completions and four independent repetitions. Log active minutes by level, the first point where help was needed, the intervention and its outcome. Review estimates and revise repeated sticking points. These are evaluation targets, not measured results or release gates.
+
+## Curriculum regressions
+
+The answer fixtures in tests/answers.mjs use visible labels. Keep them independent of display order. The C run uses a qualifying open PR. The Python run uses a merged PR and a closed issue. Both tracks exercise the tour, feedback and retries, practical resumption, conflict abort, PR direction, stale revision, draft validation, two tabs, simulated denied storage, touch, keyboard activation and CSS zoom. Automated assertions on live regions do not replace listening with a screen reader. Run a manual keyboard-only pass and check real device zoom as well.

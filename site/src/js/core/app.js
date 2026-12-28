@@ -1,3 +1,5 @@
+import { markAnswer } from '../components/answer.js';
+import { guideStep } from '../components/guidance.js';
 import { lessonText } from '../components/lesson-text.js';
 import { ocWeb } from '../services/github.js';
 import { dialog, panel, display, button } from '../components/dialog.js';
@@ -5,7 +7,10 @@ import { showProjects, gradeProjects } from '../levels/level-one.js';
 import { githubExamples } from '../components/github-images.js';
 import { courseRecord, styleMedal } from '../certificate/finish.js';
 import { levelRoutes } from './routes.js';
-import { read, nextLevel, position, checkpoint, recalled, savedIssues } from '../services/storage.js';
+import { reflection } from '../components/summary.js';
+import { curriculum } from './curriculum.js';
+import { checkFor, shuffled } from './checks.js';
+import { change, read, nextLevel, position, checkpoint, recalled, savedIssues } from '../services/storage.js';
 import { portfolioLevel, followAlong } from '../components/portfolio.js';
 import { issueBoard } from '../levels/level-eight.js';
 
@@ -165,8 +170,9 @@ function startTopics(level){
   course.begin(point);
   // Keep the last guided action behind a resumed check for quick reference.
   const last=level.pages[point.page].actions.length-1;
-  teach(point.page,false,point.stage==='check'?last:point.step);
+  teach(point.page,false,['check','practical'].includes(point.stage)?last:point.step);
   if(pending)issueBoard.contribution();
+  else if(point.stage==='practical')course.finish();
   else if(point.stage==='check')course.quickCheck(point.page);
 }
 function teach(n,focus=true,index=0,animate=true){
@@ -179,9 +185,17 @@ function teach(n,focus=true,index=0,animate=true){
   topics.innerHTML = '<div class="page-count">Level '+course.number+' · '+(n+1)+' of '+course.pages.length+'</div>'+
     '<h2 tabindex="-1">'+title+'</h2><p></p><div class="practice-slot"></div>'+
     '<div class="topic-actions">'+(n||index ? '<button data-lesson="back">Back</button>' : '')+
-    '<button class="btn primary" data-lesson="next">'+(last&&course.checkDue(n)?'Quick check':'Next')+'</button></div>';
+    '<button class="btn primary" data-lesson="next">'+(last&&course.checkDue(n)?'Quick check':last&&n===course.pages.length-1?'Resume activity':'Next')+'</button></div>';
   lessonText(topics.querySelector('p'),intro);
   followAlong(topics.querySelector('.practice-slot'),course.number,current,index);
+  const next=topics.querySelector('[data-lesson=next]');
+  if(course.checkDue(n))guideStep(topics.querySelector('.practice-slot'),current.id,index,next);
+  if(current.id==='verify'&&index<6){
+    const skip=document.createElement('button');
+    skip.textContent='Go to verification step';
+    skip.onclick=()=>teach(n,true,6,false);
+    topics.querySelector('.practice-slot').append(skip);
+  }
   githubExamples(course.number,n);
   if(focus){
     topics.querySelector('h2').focus({preventScroll:true});
@@ -192,12 +206,13 @@ function teach(n,focus=true,index=0,animate=true){
 }
 topics.addEventListener('click',e=>{
   const target=e.target.closest('[data-lesson]');
-  if(!target) return;
+  if(!target||target.disabled) return;
   if(target.dataset.lesson==='back'){
     if(action)teach(page,true,action-1,false);
     else teach(page-1,true,course.pages[page-1].actions.length-1);
   }else if(action+1<course.pages[page].actions.length)teach(page,true,action+1,false);
   else if(course.checkDue(page)) course.quickCheck(page);
+  else if(page===course.pages.length-1)course.finish();
   else teach(page+1);
 });
 
@@ -209,7 +224,7 @@ const gitLessons = {
   '#branching': {title:'Branching & Merging', level:levelSix},
   '#collaboration': {title:'GitHub Collaboration', level:levelSeven},
   '#issues': {title:'Your First GitHub Task', level:levelEight},
-  '#linkedin': {title:'LinkedIn', level:levelNine}
+  '#linkedin': {title:'Share Your Contribution', level:levelNine}
 };
 
 function showLesson() {
@@ -227,7 +242,7 @@ function showLesson() {
   main.classList.toggle('level-two', !!git);
   document.querySelector('#open-copy').hidden = !!git;
   topics.hidden = !git;
-  if(!git)checkpoint(1,0);
+  if(!git){copies=shuffled(permission.options);checkpoint(1,0)}
   intro.hidden = guide.hidden = true;
   lesson.hidden = true;
   main.classList.add('learning');
@@ -247,7 +262,7 @@ function updateStart(){
   const state=read(),level=nextLevel(state);
   intro.querySelector('[data-panel="learn"]').lastChild.textContent=level===10?'View certificate':
     state.name||Object.keys(state.badges).length||Object.keys(state.positions).length?
-      'Continue learning — Level '+level:'Start learning';
+      'Continue learning — Level '+level+(level===9?' · Share Your Contribution':''):'Start learning';
 }
 window.addEventListener('storage',updateStart);
 function navigate() {
@@ -279,6 +294,8 @@ function navigate() {
 window.addEventListener('hashchange',navigate);
 lesson.querySelector('.teacher').addEventListener('click',showLesson);
 
+const permission=checkFor(curriculum[1][0],0);
+let copies;
 const tour = [
   ['Find a small issue','Start with a project you use. Read its contribution guide and look for an open issue labeled <b>good first issue</b>. Check whether someone is already working on it.'],
   ['Make one change','Fork the project on GitHub, clone your copy, and create a branch. Fix the issue, test your change, and save it with a Git commit.'],
@@ -315,20 +332,28 @@ function openPanel(action){
     case 'certificate':
       courseRecord.ask(true);
       break;
+    case 'projects':showProjects();break;
     case 'check':
+      if(position(1).stage==='projects'){showProjects();break}
       checkpoint(1,0,'check');
-      display('Quick check · Open source','Which copy of Hello World is open source?',
+      display('Practice here · Open source',permission.prompt,
         '<p>Both copies are free. Which one lets you change World to Sam and share the new program?</p>'+
-        button('A · I can only read the code.','hint','choice')+
-        button('B · I can use, read, change and share the code.','correct','choice')+
+        copies.map(o=>button(o.label,o.correct?'correct':'hint','choice')).join('')+
         '<p id="feedback" role="status"></p>');
       break;
     case 'hint':
+      markAnswer(panel.querySelector('[data-panel=hint]'),false);
+      change(s=>{s.first['permissions.0']??=false});
       document.querySelector('#feedback').textContent =
-        'Price doesn’t decide this. Check the licence for permission to change and share the code.';
+        permission.options.find(o=>!o.correct).reason+' Check the licence for permission to change and share the code.';
       break;
     case 'correct':
-      showProjects();
+      markAnswer(panel.querySelector('[data-panel=correct]'),true);
+      change(s=>{s.first['permissions.0']??=true});
+      panel.querySelector('#feedback').textContent='Correct · '+permission.options.find(o=>o.correct).reason;
+      panel.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+      panel.insertAdjacentHTML('beforeend',button('Continue','projects'));
+      panel.querySelector('[data-panel=projects]').focus();
       break;
     case 'grade':
       gradeProjects();
@@ -353,7 +378,7 @@ dialog.addEventListener('click',e=>{
 
 function showBadge(level = 1, proof){
   if(level===8 && !proof?.verified) return;
-  courseRecord.award(level,proof);
+  if(!courseRecord.award(level,proof))return;
   dialog.classList.remove('project-check','assignment');
   dialog.classList.add('awarded');
   panel.replaceChildren(document.querySelector('#level-one-award').content.cloneNode(true));
@@ -364,7 +389,7 @@ function showBadge(level = 1, proof){
   }
   if(level===9){
     panel.querySelector('#panelTitle').textContent='Level 9 complete';
-    panel.querySelector('.award-copy p:last-child').innerHTML='You earned the <strong>LinkedIn Basics</strong> badge. You’re ready to share your work.';
+    panel.querySelector('.award-copy p:last-child').innerHTML='You earned the <strong>Contribution Summary</strong> badge. You’re ready to share your work.';
     panel.querySelector('.award').insertAdjacentHTML('beforeend',button('View certificate','certificate','btn primary continue-level'));
   }else if(level===8){
     panel.querySelector('#panelTitle').textContent = 'Level 8 complete';
@@ -377,6 +402,7 @@ function showBadge(level = 1, proof){
     receipt.rel='noopener noreferrer';
     receipt.textContent='@'+proof.login+' · PR #'+proof.pr+(proof.merged?' · Merged':' · Verified');
     panel.querySelector('.award-copy').append(receipt);
+    reflection(panel.querySelector('.award-copy'),proof.pr);
   } else if(level===7){
     panel.querySelector('#panelTitle').textContent = 'Level 7 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
@@ -392,7 +418,7 @@ function showBadge(level = 1, proof){
   } else if(level===4){
     panel.querySelector('#panelTitle').textContent = 'Level 4 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =
-      'You earned the <strong>Basic Git Commands</strong> badge by saving three versions and undoing a typo.';
+      'You earned the <strong>Basic Git Commands</strong> badge by committing just the greeting fix.';
   } else if(level===3){
     panel.querySelector('#panelTitle').textContent = 'Level 3 complete';
     panel.querySelector('.award-copy p:last-child').innerHTML =

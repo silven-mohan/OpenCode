@@ -1,13 +1,17 @@
+import { markAnswer } from './answer.js';
 import { lessonText } from './lesson-text.js';
 import { dialog, panel, display } from './dialog.js';
-import { checkpoint } from '../services/storage.js';
+import { practical } from './practical.js';
+import { checkFor, shuffled } from '../core/checks.js';
+import { enrich } from './guidance.js';
+import { checkpoint, change } from '../services/storage.js';
 import { greeting, typo, helloSource } from '../levels/hello.js';
 import { curriculum } from '../core/curriculum.js';
 import { showBadge, teach } from '../core/app.js';
 import { rehearsal } from './rehearsal.js';
 import { renderTask } from './task-guide.js';
 
-const contexts={2:'Practice here',7:'Practice here · team/hello simulation',9:'Practice here'};
+const contexts={2:'Practice here',7:'Practice here · team/hello Simulation',9:'Practice here'};
 const installs=['Windows','macOS','Linux'];
 
 /** One action at a time. Instructions are text, including HTML examples. */
@@ -18,7 +22,9 @@ function followAlong(container,number,topic,index){
   box.dataset.action=index;
   const [instruction,result,example]=topic.actions[index];
   const last=index===topic.actions.length-1;
-  const context=topic.context||contexts[number]||'On your computer';
+  const online=topic.id==='claim'&&index||topic.id==='reproduce'&&!index||
+    topic.id==='submit'&&index>=3||topic.id==='sync'&&index===1||topic.id==='publish'&&index>=3;
+  const context=online?'On GitHub':topic.context||contexts[number]||'On your computer';
   box.innerHTML='<b></b><div></div><pre></pre>';
   box.querySelector('b').textContent=(last?'Try it · ':'')+context+
     ' · '+(index+1)+'/'+topic.actions.length;
@@ -94,7 +100,7 @@ function followAlong(container,number,topic,index){
         node.append(label);
       }
       const title=document.createElement('b');
-      title.textContent=name;
+      title.textContent=name+' · '+(i>index+1?'—':index===3&&i<3?'Sam':'World');
       if(i===[1,2,3,2][index])title.className='current-stop';
       node.append(title);
       diagram.append(node);
@@ -141,8 +147,9 @@ function followAlong(container,number,topic,index){
     };
     box.append(abort);
   }
-  if(['reproduce','submit'].includes(topic.id))renderTask(box,topic.id,index);
+  if(['claim','reproduce','submit','verify'].includes(topic.id))renderTask(box,topic.id,index);
   container.append(box);
+  enrich(box,number,topic,index);
   if(topic.hint){
     const hint=document.createElement('details');
     hint.className='lesson-hint';
@@ -155,17 +162,28 @@ function followAlong(container,number,topic,index){
 export function portfolioLevel(number,onFinish=showBadge){
   const pages=curriculum[number];
   let steps;
+  const attempts=new Map();
+  function finish(){
+    if(number===8)return onFinish(number);
+    checkpoint(number,pages.length-1,'practical');
+    const next=document.querySelector('[data-lesson=next]');
+    if(next)next.textContent='Resume activity';
+    practical(number,proof=>onFinish(number,proof));
+  }
   function begin(point){
+    attempts.clear();
     steps=pages.map((topic,i)=>i<point.page?topic.checks.length:
-      i===point.page&&point.stage==='check'?point.step:0);
+      point.stage==='practical'?topic.checks.length:i===point.page&&point.stage==='check'?point.step:0);
   }
   function checkDue(n){return steps[n]<pages[n].checks.length}
   function quickCheck(round){
     const tasks=pages[round].checks;
     const step=steps[round];
     checkpoint(number,round,'check',step);
-    const [question,options,correct,hint]=tasks[step];
-    display('Level '+number+' · Quick check '+(round+1)+' of '+pages.length,question,
+    const {id,prompt:question,options:choices}=checkFor(pages[round],step);
+    if(!attempts.has(id))attempts.set(id,shuffled(choices));
+    const options=attempts.get(id);
+    display('Level '+number+' · Practice here '+(number===7?'· Simulation ':'')+'· Quick check '+(round+1)+' of '+pages.length,question,
       '<div class="practice"><div class="practice-bar"><strong></strong><span>Practice · '+(step+1)+' of '+tasks.length+'</span></div>'+
       '<div class="practice-progress" aria-hidden="true">'+tasks.map((_,i)=>'<span class="'+(i<step?'done':i===step?'current':'')+'"></span>').join('')+'</div></div>'+
       options.map(()=>'<button class="choice practice-option"><code></code></button>').join('')+
@@ -173,25 +191,31 @@ export function portfolioLevel(number,onFinish=showBadge){
     dialog.classList.add('assignment');
     panel.querySelector('strong').textContent=pages[round].title;
     panel.querySelectorAll('.practice-option').forEach((button,i)=>{
-      button.querySelector('code').textContent=options[i];
+      const option=options[i];
+      button.querySelector('code').textContent=option.label;
       button.onclick=()=>{
-        if(i!==correct){
-          button.classList.add('retry');
-          lessonText(panel.querySelector('#feedback'),'Hint — '+hint);
-          return;
-        }
-        steps[round]++;
-        if(checkDue(round))quickCheck(round);
-        else if(round===pages.length-1){
-          steps[round]=0;
-          onFinish(number);
-        }else{
-          dialog.close();
-          teach(round+1);
-        }
+        markAnswer(button,option.correct);
+        change(state=>{state.first[id]??=option.correct});
+        lessonText(panel.querySelector('#feedback'),(option.correct?'Correct · ':'Try again · ')+option.reason);
+        if(!option.correct)return;
+        for(const b of panel.querySelectorAll('.practice-option'))b.onclick=null;
+        const proceed=document.createElement('button');
+        proceed.className='btn primary proceed';
+        proceed.textContent='Continue';
+        proceed.onclick=()=>{
+          steps[round]++;
+          if(checkDue(round))quickCheck(round);
+          else if(round===pages.length-1)finish();
+          else{
+            dialog.close();
+            teach(round+1);
+          }
+        };
+        panel.append(proceed);
+        proceed.focus();
       };
     });
   }
-  return {number,pages,begin,checkDue,quickCheck};
+  return {number,pages,begin,checkDue,quickCheck,finish};
 }
 export {followAlong};

@@ -15,7 +15,7 @@ export function renderTask(container,topic,index){
   const {file,goal}=task;
   const c=file.startsWith('C/');
   const lines=[file,goal];
-  if(topic==='submit'&&index===1)lines.push('git add -- '+file);
+  if(topic==='submit'&&index===1)lines.push('git diff','git add -- '+file,'git diff --staged --name-only');
   const run=(topic==='reproduce'&&index===3)||(topic==='submit'&&index===0);
   if(run){
     if(c)lines.push('gcc --version',

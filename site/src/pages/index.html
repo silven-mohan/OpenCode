@@ -24,7 +24,7 @@
   <meta name="twitter:title" content="OpenCodeX — Learn Git, GitHub and Open Source">
   <meta name="twitter:description" content="Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.">
   <meta name="twitter:image" content="__SITE_ORIGIN__/opencodex-card.png">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "url": "__SITE_ORIGIN__/", "name": "OpenCodeX", "inLanguage": "en"}, {"@type": "Course", "url": "__SITE_ORIGIN__/", "name": "Git, GitHub and your first open source contribution", "description": "Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.", "provider": {"@type": "Organization", "name": "OpenCodeX", "url": "__SITE_ORIGIN__/"}, "isAccessibleForFree": true, "inLanguage": "en", "educationalLevel": "Beginner", "teaches": ["Version control", "Git", "GitHub collaboration", "Open source contributions", "Sharing work on LinkedIn"], "image": "__SITE_ORIGIN__/opencodex-card.png"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "url": "__SITE_ORIGIN__/", "name": "OpenCodeX", "inLanguage": "en"}, {"@type": "Course", "url": "__SITE_ORIGIN__/", "name": "Git, GitHub and your first open source contribution", "description": "Learn Git and GitHub in nine beginner-friendly levels. Practise commands, fix a real issue, open a pull request and earn your OpenCodeX certificate.", "provider": {"@type": "Organization", "name": "OpenCodeX", "url": "__SITE_ORIGIN__/"}, "isAccessibleForFree": true, "inLanguage": "en", "educationalLevel": "Beginner", "teaches": ["Version control", "Git", "GitHub collaboration", "Open source contributions", "Share Your Contribution"], "image": "__SITE_ORIGIN__/opencodex-card.png"}]}</script>
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="700Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="level-eight.css">
   <link rel="stylesheet" href="finish.css">
   <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="practice.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -84,12 +85,15 @@
           </div>
           <div id="open-copy">
           <h2>What can I do with this code?</h2>
-          <p>This line of C code prints a greeting. A licence tells you what you may do with the code.</p>
+          <div class="goal">Practice here · 15–20 min · Browser only<br>By the end, you can use a licence to decide what you may share.</div>
+          <p>People share code so others can learn and improve it. A maintainer reviews contributions. Report a missing letter, clarify the run instructions or fix the greeting. Here, puts prints the words in quotes.</p>
           <div class="follow"><pre>puts("Hello, World!");</pre><b>Two free copies. Different rules.</b>
             <div class="licences">
               <div><strong>Copy A</strong><br>Read only.</div>
               <div><strong>Copy B · Open</strong><br>Use, read, change and share.</div>
             </div>
+            <div>Free describes price. Visible code lets you read it. A licence sets permissions. MIT lets you share an edited greeting with its notices.</div>
+            <details><summary>Learn more</summary>GPL lets you distribute modified software under its terms, including providing corresponding source as required. For a public project with no licence, check permission before redistributing changes.</details>
             <details><summary>Does one open file make the whole app open?</summary>No. Check the rules for the whole app, too.</details>
           </div>
           <button class="btn primary" data-panel="check">Quick check</button>
@@ -117,7 +121,7 @@
   </main>
   <section id="certificate" hidden aria-label="Course certificate">
     <div class="cert-controls">
-      <a href="#linkedin">Back to LinkedIn</a>
+      <a href="#linkedin">Back to Share Your Contribution</a>
       __HELP_LINK__
       <button id="edit-card">Edit details</button>
       <button type="button" id="share-card" title="Post on LinkedIn" aria-label="Post on LinkedIn">

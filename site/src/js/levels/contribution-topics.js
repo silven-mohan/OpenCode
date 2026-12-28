@@ -32,14 +32,14 @@ export default [
     id:'submit',title:'Fix one file and send it',
     intro:'Remember the missing letter? Change only what your own task needs.',
     actions:[
-      ['Fix your file. Run the same test again, then try one more example.','Compare each answer with What to test.'],
+      ['Fix your file. Run the same test again, then test one boundary case.','Compare each answer with What to test.'],
       ['Run git diff to see your changes. Select only the file below.','Check with git diff --staged --name-only. You should see one file.'],
       ['Replace the sample message with what you fixed. Use your own branch name if it is different.','Find your new commit on GitHub.','git commit -m "Describe your fix"\ngit push -u origin exercise-fix'],
       ['Open My contribution and copy the PR text. Paste it below your summary and tests in the GitHub description.','Keep the Fixes line by itself and the browser code on its own line.'],
       ['Check Files changed. Send your PR to main in silven-mohan/OpenCode.','Only your task file should appear. Already have a PR? Update that one.']
     ],
     hint:'Picked an extra file? Run git restore --staged followed by its name. This keeps your edit on your computer.',
-    checks:[['Which file should you send?',['Every file in the folder','Only the file in the issue'],1,'Leave the program you built on your computer.']]
+    checks:[['Which file should you send?',['The source and compiled program','Only the file in the issue'],1,'Leave the program you built on your computer.']]
   },
   {
     id:'verify',title:'Check your result',

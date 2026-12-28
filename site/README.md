@@ -12,9 +12,9 @@ OpenCodeX helps beginners make a first open-source contribution. Byte guides lea
 | 6. Branching & Merging | Combine features and resolve a conflict |
 | 7. GitHub Collaboration | Fix a greeting and open a practice PR |
 | 8. Your First GitHub Task | Claim an issue and verify a real fix |
-| 9. LinkedIn | Explain and share the contribution |
+| 9. Share Your Contribution | Draft a LinkedIn or portfolio note and earn Contribution Summary |
 
-Quick Checks unlock badges. Level 8 requires verified work. The certificate supports local PDF and PNG export and a LinkedIn sharing flow. The contributor heart recognizes public contributors.
+New badges require topic checks and a practical activity. Level 8 uses GitHub verification alone and accepts qualifying open PRs. The certificate supports local PDF and PNG export and a LinkedIn sharing flow. The contributor heart recognizes public contributors.
 
 ### Inside the lessons
 

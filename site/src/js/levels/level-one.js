@@ -1,3 +1,4 @@
+import { markAnswer, afterCorrect } from '../components/answer.js';
 import { dialog, panel, display, button } from '../components/dialog.js';
 import { checkpoint } from '../services/storage.js';
 import { showBadge } from '../core/app.js';
@@ -45,9 +46,12 @@ function showProjects(){
       <span class="product">${project.name}</span>
       <span class="detail" id="detail-${i}">${project.kind}</span>
     </label>`).join('');
-  display('Project challenge','Which projects are open source?',
-    '<p>Pick the ones you can change and share. Use Show clues if you’re unsure.</p>'+
+  display('Practice here · Project challenge','Which projects are open source?',
+    '<p>Pick the ones you can change and share. Read the clues for each product.</p>'+
     '<div class="projects" role="group" aria-labelledby="panelTitle">'+options+'</div>'+
+    '<fieldset class="lab"><legend>OpenCode · MIT</legend><a href="https://github.com/silven-mohan/OpenCode/blob/main/LICENSE.md" target="_blank" rel="noopener">LICENSE.md ↗</a><blockquote>“to use, copy, modify, merge, publish, distribute” … “The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.”</blockquote>'+
+    '<label>Permission<select id="permission"><option value="">Choose one</option><option>Read only</option><option value="modify">Modify and distribute</option></select></label>'+
+    '<label>Copies or substantial portions must include<select id="notice"><option value="">Choose one</option><option value="both">Copyright and permission notices</option><option>Only a link to the project</option></select></label></fieldset>'+
     '<p class="result" role="status"></p>',
     '<button id="clues" aria-pressed="false">Show clues</button>'+button('Check answers','grade'));
   dialog.classList.add('project-check');
@@ -63,7 +67,10 @@ function showProjects(){
     clues.textContent = show ? 'Hide clues' : 'Show clues';
     rows.forEach((row,i)=>{ if(!row.classList.contains('review')) updateDetail(row,i); });
   });
+  clues.click();
+  panel.querySelector('.actions').insertAdjacentHTML('afterbegin',button('Reset','projects','back'));
   rows.forEach((row,i)=>row.addEventListener('change',()=>{
+    markAnswer(row,null);
     row.classList.remove('review');
     updateDetail(row,i);
     panel.querySelector('.result').textContent = '';
@@ -76,6 +83,7 @@ function gradeProjects(){
   let mistakes = 0;
   rows.forEach((row,i)=>{
     const wrong = row.querySelector('input').checked !== projects[i].open;
+    markAnswer(row,!wrong);
     row.classList.toggle('review',wrong);
     if(wrong){
       mistakes++;
@@ -88,7 +96,14 @@ function gradeProjects(){
     panel.querySelector('.review input').focus();
     return;
   }
-  showBadge();
+  for(const [id,value,tip] of [['permission','modify','Find the verbs after “copy”.'],['notice','both','Which two notices follow “above”?']]){
+    const field=panel.querySelector('#'+id);
+    markAnswer(field,field.value===value);
+    field.onchange=()=>markAnswer(field,null);
+    if(field.value!==value){result.textContent=tip;field.focus();return}
+  }
+  result.textContent='All answers correct!';
+  afterCorrect(result.parentElement,()=>showBadge(1,{completed:1}));
 }
 
 export { gradeProjects, showProjects };

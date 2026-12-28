@@ -14,7 +14,7 @@ function setup(record){
   return store;
 }
 test('legacy migration keeps verification identity, badges and oldest completion date',async()=>{
-  const store=setup({name:'Byte',badges:badges(7)});
+  const store=setup({name:'Byte',badges:{...badges(7),9:true}});
   const marker=await markerFor(12);
   assert.equal(nextLevel(read()),8);
   checkpoint(8,0);
@@ -43,13 +43,20 @@ test('malformed badges and storage cannot earn a certificate',()=>{
 test('stale pages and checks cannot undo progress',()=>{
   setup({});
   change(s=>s.name='Ada');
-  award(1);
+  assert.equal(award(1),false);
+  checkpoint(1,0,'projects');
+  award(1,{completed:1});
   assert.equal(nextLevel(read()),2);
   checkpoint(2,1,'check',2);
   checkpoint(2,1,'check',1);
   checkpoint(2,0);
   assert.deepEqual(position(2),{topic:'journey',page:1,stage:'check',step:2});
-  award(2);
+  assert.equal(award(2,{completed:2}),false);
+  checkpoint(2,1,'practical');
+  assert.equal(award(2),false);
+  assert.equal(award(2,{completed:2}),false);
+  checkpoint(2,1,'practical',5);
+  award(2,{completed:2});
   checkpoint(2,1);
   assert.equal(nextLevel(read()),3);
 });
@@ -130,4 +137,74 @@ test('v2 semantic migration and a pending claim survive future writes',()=>{
   assert.equal(store.get('ocx.level8.seed'),'original');
   assert.equal(store.get('ocx.level8.pr.16'),'99');
   assert.ok(!read().badges[8]);
+});
+
+import { checkFor, shuffled } from '../src/js/core/checks.js';
+import { simulations } from '../src/js/levels/simulations.js';
+import { taskSkills } from '../src/js/levels/task-skills.js';
+
+test('50 checks have unique identities, alternate cases and option feedback',()=>{
+  const ids=new Set();
+  for(const topic of curriculum.slice(1).flat())topic.checks.forEach((_,i)=>{
+    const {id,skill,prompt,review,options}=checkFor(topic,i);
+    ids.add(id);
+    assert.equal(skill,topic.id);
+    assert.notEqual(review.question,prompt);
+    assert.ok(review.answer&&review.mistake);
+    const before=structuredClone(options);
+    const order=shuffled(options);
+    assert.deepEqual(options,before);
+    assert.equal(order.filter(o=>o.correct).length,1);
+    assert.equal(new Set(order.map(o=>o.reason)).size,order.length);
+    for(const option of order)assert.ok(options.includes(option)&&option.reason);
+  });
+  assert.equal(ids.size,50);
+});
+
+test('version 3 restores topic by meaning and keeps immutable first results on progress writes',()=>{
+  setup({version:3,positions:{5:{topic:'sync',page:0,stage:'lesson',step:4}},first:{'sync.0':false}});
+  assert.equal(position(5).page,2);
+  checkpoint(5,2,'lesson',3);
+  assert.equal(position(5).step,4);
+  checkpoint(5,2,'check',0);
+  assert.equal(read().first['sync.0'],false);
+});
+
+test('all ordinary awards require practical evidence and final frontier, replay preserves badges',()=>{
+  for(const n of [1,2,3,4,5,6,7,9]){
+    setup({});
+    const last=curriculum[n].length-1;
+    const proof={completed:n,pr:23};
+    checkpoint(n,last,'check',curriculum[n][last].checks.length-1);
+    assert.equal(award(n,proof),false);
+    checkpoint(n,last,n===1?'projects':'practical',(simulations[n]?.length||1)-1);
+    assert.equal(award(n),false);
+    if(n===9){
+      assert.equal(award(n,proof),false);
+      award(8,{verified:true,pr:23,issue:9});
+      assert.equal(award(n,{...proof,pr:22}),false);
+    }
+    assert.ok(award(n,proof));
+    checkpoint(n,0);
+    assert.ok(read().badges[n]);
+    assert.equal(read().positions[n],undefined);
+  }
+});
+
+test('graded edits reject extra files, placeholders and unresolved conflicts',()=>{
+  const [,files,commit]=simulations[4].slice(4);
+  assert.equal(files.validate([true,true,false]),false);
+  for(const s of ['','wip','fix','update stuff'])assert.equal(commit.validate([s]),false);
+  assert.ok(commit.validate(['Correct spelling in output']));
+  const conflict=simulations[6][3];
+  for(const s of ['puts("Hello, Ada!");','puts("Hello, Lee and Ada!")','<<<<<<< HEAD','puts("Hello, Ada and Lee!"); extra'])
+    assert.equal(conflict.validate([s]),false);
+  assert.ok(conflict.validate(['puts ( "Hello, Lee and Ada!" ) ;']));
+});
+
+test('difficulty requires the trusted path and number together',()=>{
+  for(const [number,{file}] of Object.entries(challenges)){
+    assert.match(taskSkills({number,file}),/Estimated/);
+    assert.equal(taskSkills({number,file:'other/'+file}),'Difficulty not rated');
+  }
 });

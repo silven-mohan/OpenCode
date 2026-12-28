@@ -10,7 +10,7 @@ export default [
       ['Find hello.c in your folder. The .c ending tells you it is a C file.','hello-world/\n  hello.c']
     ],
     hint:'If you see hello.c.txt, show file extensions in your file manager and remove .txt.',
-    checks:[['Which file holds the C program?',['hello-world/hello.c','hello-world/photo.jpg'],0,'Look for the .c ending.']]
+    checks:[['Which file holds the C program?',['hello-world/hello.c','hello-world/hello.c.txt'],0,'Look for the .c ending.']]
   },
   {
     id:'terminal',title:'Run Hello World',
@@ -18,8 +18,8 @@ export default [
     actions:[
       ['Check whether Git is installed. Type the line below and press Enter.','You should see git version and a number. If Git is missing, pick your system below.', 'git --version'],
       ['Check which folder you are in. Use Git Bash or PowerShell on Windows, or Terminal on macOS or Linux.','The first line shows your folder. The list should include hello.c.','pwd\nls'],
-      ['GCC turns your C file into a program you can run. If you have GCC, type this line.','No error? Look for a new file named hello or hello.exe.','gcc hello.c -o hello'],
-      ['Run it. On Windows PowerShell type .\\hello.exe instead of the line below.','Hello, World!','./hello']
+      ['A compiler turns your C file into a program you can run. If you have the selected compiler, type this line.','No error? Look for a new file named hello or hello.exe.','gcc hello.c -o hello'],
+      ['Run the program with the selected shell.','Hello, World!','./hello']
     ],
     hint:'Missing GCC? Use the preview here. To run it later, install a C compiler for your system. If hello.c is missing, reopen the terminal in hello-world.',
     checks:[
@@ -34,14 +34,14 @@ export default [
       ['Check your name and email privately. Run one line at a time.','Already correct? Keep them. A blank result means no value was found.','git config --get user.name\ngit config --get user.email'],
       ['Only if you want a default name for all your projects, replace Sam with your name.','Git will use that name for new commits.','git config --global user.name "Sam"'],
       ['To set a default email, replace the example. For privacy, use the no-reply address in GitHub Settings → Emails.','You never need to paste your email here.','git config --global user.email "sam@example.com"'],
-      ['Check the name again.','You should see the name you chose.','git config --get user.name']
+      ['Inside a repository, use --local instead of --global for just that project. Local values override global defaults. Check both effective values privately.','You should see both values.','git config --get user.name\ngit config --get user.email']
     ],
     commitExample:'Fix the missing l in Hello, World!',
     hint:'If the terminal cannot find git, reopen it after installing Git. If it cannot find hello.c, check your folder.',
     checks:[
-      ['What does Git put on your work?',['Your name and email','Your password'],0,'A commit shows who made the change.'],
-      ['Git works, but hello.c is missing. What should you check?',['My password','Which folder I opened'],1,'Look inside hello-world.'],
-      ['The terminal cannot find Git. What should you try?',['Check that Git is installed','Rename hello.c'],0,'Changing a file name cannot install Git.']
+      ['What does Git put on your work?',['Your name and email','Your GitHub sign-in only'],0,'A commit shows who made the change.'],
+      ['Git works, but hello.c is missing. What should you check?',['My Git version','Which folder I opened'],1,'Look inside hello-world.'],
+      ['The terminal cannot find Git. What should you try?',['Check that Git is installed','Run git init'],0,'Check installation and reopen the terminal so it can find Git.']
     ]
   }
 ];

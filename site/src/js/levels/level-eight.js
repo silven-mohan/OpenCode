@@ -1,3 +1,4 @@
+import { taskSkills } from './task-skills.js';
 import { ocProject } from '../services/github.js';
 import { normalize, fetchIssues } from '../services/issues.js';
 import { contributionPanel } from '../components/contribution.js';
@@ -39,6 +40,7 @@ const issueBoard=(()=>{
     if(issue.date) meta.append(node('span','',issue.date));
     info.append(meta,node('strong','issue-name',issue.file?.split('/').pop()||issue.title));
     if(issue.file) info.append(node('span','issue-title',issue.title));
+    info.append(node('small','',taskSkills(issue)));
     const tags=node('div','issue-tags');
     for(const label of issue.tags){
       const chip=node('span','',label);
