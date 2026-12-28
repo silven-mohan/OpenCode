@@ -17,7 +17,7 @@ export default [
     intro:'A terminal is a window where you type instructions. Open one inside hello-world using your editor’s Terminal menu.',
     actions:[
       ['Check whether Git is installed. Type the line below and press Enter.','You should see git version and a number. If Git is missing, pick your system below.', 'git --version'],
-      ['Check which folder you are in. Use Git Bash or PowerShell on Windows, or Terminal on Mac or Linux.','The first line shows your folder. The list should include hello.c.','pwd\nls'],
+      ['Check which folder you are in. Use Git Bash or PowerShell on Windows, or Terminal on macOS or Linux.','The first line shows your folder. The list should include hello.c.','pwd\nls'],
       ['GCC turns your C file into a program you can run. If you have GCC, type this line.','No error? Look for a new file named hello or hello.exe.','gcc hello.c -o hello'],
       ['Run it. On Windows PowerShell type .\\hello.exe instead of the line below.','Hello, World!','./hello']
     ],

@@ -141,8 +141,8 @@ main.learning{
 
 /* Keep the action and result visible while Byte's explanation types. */
 .follow{margin:.8em 0;padding:.8em 1em;background:#eff6ff;border-radius:12px;font-size:.94em;line-height:1.45;overflow-wrap:anywhere}
-.follow b,.follow summary{color:#094dbb}
-.follow summary{cursor:pointer;font-weight:bold;padding:.35em 0}
+.follow b,.follow summary,.lesson-hint summary{color:#094dbb}
+.follow summary,.lesson-hint summary{cursor:pointer;font-weight:bold;padding:.35em 0}
 .follow pre{font: .94em/1.45 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:.5em 0;border-left:3px solid #86baff;padding-left:.7em}
 .follow button,.follow a{display:inline-block;background:white;border:1px solid #acbfdc;border-radius:8px;padding:.5em .75em;margin:.35em .35em .15em 0}
 .follow button:hover,.follow a:hover{color:#094dbb;border-color:currentColor}
@@ -158,7 +158,7 @@ main.learning{
 #git-copy .github-term{color:#094dbb}
 #git-copy em{font-weight:600}
 .follow mark{color:#073b9e;background:#cce3ff;font-weight:700;padding:.08em .25em;border-radius:4px}
-.follow button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.follow[data-topic=versions] button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
 .follow .github-link{display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:.55em .9em;border-color:var(--ink);box-shadow:0 2px var(--ink)}
 .follow .github-link:hover{background:#f8fbff}
 .commit-example{display:grid;gap:.35em;padding:.8em;margin:.75em 0;background:white;border-radius:8px}

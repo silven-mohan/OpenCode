@@ -41,17 +41,17 @@ export default [
     actions:[
       ['Imagine two friends editing a spare copy of hello.c.','Both start with puts("Hello, World!");'],
       ['Sam changes the greeting on one branch.','puts("Hello, Sam!");'],
-      ['Jo changes the same line on another branch.','puts("Hello, Jo!");'],
-      ['Look at how Git shows the two choices. The lines of symbols separate them.','<<<<<<< HEAD\nputs("Hello, Sam!");\n=======\nputs("Hello, Jo!");\n>>>>>>> jo'],
-      ['Replace the whole block with one greeting for both friends. Remove the symbols too.','puts("Hello, Sam and Jo!");'],
+      ['Mira changes the same line on another branch.','puts("Hello, Mira!");'],
+      ['Look at how Git shows the two choices. The lines of symbols separate them.','<<<<<<< HEAD\nputs("Hello, Sam!");\n=======\nputs("Hello, Mira!");\n>>>>>>> mira'],
+      ['Replace the whole block with one greeting for both friends. Remove the symbols too.','puts("Hello, Sam and Mira!");'],
       ['Tell Git you finished choosing.','You should see a clean status.','git add hello.c\ngit commit -m "Greet both friends"\ngit status'],
       ['Try the other choice. Imagine starting the merge again with no unsaved edits. Stop it before saving.','Use the button below to go back to the two separate greetings.']
     ],
     hint:'Finish the current merge or stop it with git merge --abort before starting another.',
     checks:[
-      ['Which line greets both friends?',['<<<<<<< HEAD','puts("Hello, Sam and Jo!");'],1,'Keep the greeting. Remove the symbols Git added.'],
+      ['Which line greets both friends?',['<<<<<<< HEAD','puts("Hello, Sam and Mira!");'],1,'Keep the greeting. Remove the symbols Git added.'],
       ['You saved the combined line. What next?',['Select hello.c and commit','Start another merge'],0,'Save the choice you just made in Git.'],
-      ['Which command stops an unfinished merge?',['git merge --abort','git merge jo'],0,'Abort means stop.']
+      ['Which command stops an unfinished merge?',['git merge --abort','git merge mira'],0,'Abort means stop.']
     ]
   }
 ];

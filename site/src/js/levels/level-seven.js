@@ -5,11 +5,11 @@ export default [
     actions:[
       ['Open README to see what the program should say.','The program should print Hello, World!'],
       ['Open Contributing to see how the team asks for help.','Leave a comment and wait for the team to give you the task.'],
-      ['Open Issues. An issue is a task someone reported. Pick one nobody has taken.','Greeting says Word instead of World · Available\nNew picture · Taken by Jo']
+      ['Open Issues. An issue is a task someone reported. Pick one nobody has taken.','Greeting says Word instead of World · Available\nNew picture · Taken by Mira']
     ],
     hint:'Check the rules for each project. The /claim command works only where a project has set it up.',
     checks:[
-      ['Which task is free?',['New picture','Fix the greeting'],1,'Jo already took the picture.'],
+      ['Which task is free?',['New picture','Fix the greeting'],1,'Mira already took the picture.'],
       ['What do this team’s rules say?',['Ask to help and wait','Start both tasks'],0,'Check the Contributing tab.']
     ]
   },

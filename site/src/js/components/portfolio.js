@@ -1,3 +1,4 @@
+import { lessonText } from './lesson-text.js';
 import { dialog, panel, display } from './dialog.js';
 import { checkpoint } from '../services/storage.js';
 import { greeting, typo, helloSource } from '../levels/hello.js';
@@ -9,20 +10,6 @@ import { renderTask } from './task-guide.js';
 const contexts={2:'Practice here',7:'Practice here · team/hello simulation',9:'Practice here'};
 const installs=['Windows','macOS','Linux'];
 
-// Keep explanations as text nodes so Byte can still reveal them word by word.
-// Only lesson prose gets emphasis. Commands and C examples stay verbatim.
-export function lessonText(element,text){
-  const tags={Git:'strong',GitHub:'strong',commit:'em',push:'em',staging:'em','On branch main':'mark'};
-  const parts=text.split(/\b(On branch main|GitHub|Git|commit|push|staging)\b/g);
-  element.replaceChildren(...parts.map((part,i)=>{
-    if(i%2===0)return part;
-    const term=document.createElement(tags[part]);
-    term.textContent=part;
-    if(part==='GitHub')term.className='github-term';
-    return term;
-  }));
-}
-
 /** One action at a time. Instructions are text, including HTML examples. */
 function followAlong(container,number,topic,index){
   const box=document.createElement('section');
@@ -32,7 +19,7 @@ function followAlong(container,number,topic,index){
   const [instruction,result,example]=topic.actions[index];
   const last=index===topic.actions.length-1;
   const context=topic.context||contexts[number]||'On your computer';
-  box.innerHTML='<b></b><div></div><pre></pre><details><summary>Hint</summary><span></span></details>';
+  box.innerHTML='<b></b><div></div><pre></pre>';
   box.querySelector('b').textContent=(last?'Try it · ':'')+context+
     ' · '+(index+1)+'/'+topic.actions.length;
   lessonText(box.querySelector('div'),instruction);
@@ -69,7 +56,6 @@ function followAlong(container,number,topic,index){
     run.onclick=()=>{output.textContent=greeting};
     output.before(run);
   }
-  lessonText(box.querySelector('details span'),topic.hint);
   // Returning learners may have reached this topic with the old example.
   if(number>=3&&number<=6&&topic.id!=='files'){
     const starter=document.createElement('details');
@@ -125,7 +111,7 @@ function followAlong(container,number,topic,index){
       button.textContent=label;
       button.onclick=()=>{
         for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab===button));
-        preview.lastChild.textContent=topic.actions[i][1];
+        lessonText(preview.lastChild,topic.actions[i][1]);
       };
       tabs.append(button);
     }
@@ -136,7 +122,7 @@ function followAlong(container,number,topic,index){
     const links=document.createElement('div');
     for(const [i,os] of installs.entries()){
       const a=document.createElement('a');
-      a.textContent=os;
+      lessonText(a,os);
       a.href='https://git-scm.com/install/'+['windows','mac','linux'][i];
       a.target='_blank';
       a.rel='noopener noreferrer';
@@ -151,12 +137,19 @@ function followAlong(container,number,topic,index){
     const result=box.querySelector('pre');
     result.setAttribute('aria-live','polite');
     abort.onclick=()=>{
-      result.textContent='Merge stopped. Sam and Jo each have their own greeting again.';
+      result.textContent='Merge stopped. Sam and Mira each have their own greeting again.';
     };
     box.append(abort);
   }
   if(['reproduce','submit'].includes(topic.id))renderTask(box,topic.id,index);
   container.append(box);
+  if(topic.hint){
+    const hint=document.createElement('details');
+    hint.className='lesson-hint';
+    hint.innerHTML='<summary>Hint</summary><span></span>';
+    lessonText(hint.querySelector('span'),topic.hint);
+    container.append(hint);
+  }
 }
 
 export function portfolioLevel(number,onFinish=showBadge){
@@ -184,7 +177,7 @@ export function portfolioLevel(number,onFinish=showBadge){
       button.onclick=()=>{
         if(i!==correct){
           button.classList.add('retry');
-          panel.querySelector('#feedback').textContent=hint;
+          lessonText(panel.querySelector('#feedback'),'Hint — '+hint);
           return;
         }
         steps[round]++;

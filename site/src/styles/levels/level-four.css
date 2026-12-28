@@ -61,9 +61,10 @@ main.level-four{--typed:2.35s}
 .issue-sample svg{color:#0a8063}
 .issue-sample b{display:block;margin:.45em 0 .6em;line-height:1.25}
 .issue-sample span{border-radius:1em;padding:.22em .65em;background:#e4e6ff;color:#42359e;font-weight:700}
-.issue-sample .repo-views{gap:4px;margin:0 0 .8em;border-bottom:1px solid #c0d7fa}
-.issue-sample .repo-views button{padding:0 .55em;border-bottom:3px solid transparent;min-height:2.5em;color:#334969;font-weight:700}
-.issue-sample button[aria-pressed=true],.issue-sample button:hover{color:#104ccd;border-bottom-color:#165dec}
+.issue-sample .repo-views{gap:4px;margin:0 0 .8em}
+.issue-sample .repo-views button{flex:auto;margin:0;padding:0 .55em;min-height:2.5em;color:#334969;font-weight:700}
+.issue-sample .repo-views button:hover{color:#104ccd;border-color:currentColor}
+.issue-sample .repo-views button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
 .issue-sample section{min-height:5.1em}
 .issue-sample div b{margin:.2em 0}
 @media(max-width:400px){

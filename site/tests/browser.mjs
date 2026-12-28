@@ -125,7 +125,31 @@ try{
         }
         const box=page.locator('#git-copy .follow');
         const step=await box.getAttribute('data-topic')+'-'+await box.getAttribute('data-action');
+        if(step==='stage-3')assert.match(await box.locator('.sample-code').first().textContent(),/git add \./);
+        if(step==='rules-0'){
+          const tabs=box.locator('.repo-views button');
+          for(const i of [1,2,0]){
+            const tab=tabs.nth(i);
+            await tab.click();
+            assert.equal(await tab.getAttribute('aria-pressed'),'true');
+            assert.equal(await box.locator('[aria-pressed=true]').count(),1);
+            assert.equal(await tab.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+          }
+        }
         if(step==='journey-0'){
+          assert.equal(await page.textContent('.practice-slot > .lesson-hint summary'),'Hint');
+          const viewport=page.viewportSize();
+          for(const width of [320,375,430]){
+            await page.setViewportSize({width,height:800});
+            const rows=await box.locator('.git-flow b, .git-flow span').evaluateAll(nodes=>
+              nodes.map(node=>node.getBoundingClientRect()));
+            assert.equal(rows.length,7);
+            rows.forEach((row,i)=>{
+              assert.ok(row.left>=0&&row.right<=width);
+              if(i)assert.ok(row.top>=rows[i-1].bottom-0.1);
+            });
+          }
+          await page.setViewportSize(viewport);
           assert.equal(await page.textContent('#git-copy p strong'),'Git');
           assert.equal(await page.textContent('#git-copy p .github-term'),'GitHub');
           assert.equal(await box.locator('.sample-code').first().textContent(),'git add hello.c');
@@ -217,6 +241,7 @@ try{
   await page.reload();
   assert.equal(await page.inputValue(menu),String(otherID));
   await click('dialog .close');
+  await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('opencodex.course.v1')).panelOpen);
   await click('#my-contribution');
   assert.equal(await page.inputValue(menu),String(otherID));
   await page.selectOption(menu,String(id));
@@ -253,6 +278,8 @@ try{
   task.state='open';
   task.assignees=[{login:'ada',id:5}];
   await click('dialog .close');
+  // Wait for the contribution dialog's asynchronous close handler before reopening the dialog.
+  await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('opencodex.course.v1')).panelOpen);
   await practice(8);
   await page.waitForSelector('#verify-pr');
   body=await page.textContent('.device-tip code');

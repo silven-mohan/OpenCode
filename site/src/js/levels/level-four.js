@@ -23,9 +23,9 @@ export default [
       ['Choose just the C file. The add command selects it.','hello.c is ready. README.md is still waiting.','git add hello.c'],
       ['Look at what you picked. A diff shows what changed.','Look for a line with puts("Hello, World!").','git diff --staged'],
       ['Compare that with edits you have not picked.','A blank result is fine. You already picked hello.c.','git diff'],
-      ['Pick the note and the ignore file too.','All three files are now ready.','git add README.md .gitignore']
+      ['Run git status in hello-world. If you want every change listed, use git add . to stage changes in this folder and its subfolders.','The dot means “here”. Check that only hello.c, README.md and .gitignore are staged.','git status\ngit add .\ngit diff --staged']
     ],
-    hint:'If a file is missing from the list, run git add with that file’s name.',
+    hint:'To pick only specific files, name them explicitly, like git add README.md .gitignore. Leave out secrets and unrelated edits.',
     checks:[
       ['You picked only hello.c. Which file would Git save?',['All files','Only hello.c'],1,'Git saves only the files you picked.'],
       ['Which command shows what you picked?',['git diff --staged','git diff'],0,'The word staged means selected for the next save.']

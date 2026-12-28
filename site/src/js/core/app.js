@@ -1,3 +1,4 @@
+import { lessonText } from '../components/lesson-text.js';
 import { ocWeb } from '../services/github.js';
 import { dialog, panel, display, button } from '../components/dialog.js';
 import { showProjects, gradeProjects } from '../levels/level-one.js';
@@ -5,7 +6,7 @@ import { githubExamples } from '../components/github-images.js';
 import { courseRecord, styleMedal } from '../certificate/finish.js';
 import { levelRoutes } from './routes.js';
 import { read, nextLevel, position, checkpoint, recalled, savedIssues } from '../services/storage.js';
-import { portfolioLevel, followAlong, lessonText } from '../components/portfolio.js';
+import { portfolioLevel, followAlong } from '../components/portfolio.js';
 import { issueBoard } from '../levels/level-eight.js';
 
 const levelTwo=portfolioLevel(2), levelThree=portfolioLevel(3), levelFour=portfolioLevel(4);

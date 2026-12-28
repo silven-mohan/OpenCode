@@ -1,3 +1,4 @@
+import { lessonText } from './lesson-text.js';
 import { challenges } from '../services/challenges.js';
 import { recalled } from '../services/storage.js';
 
@@ -29,8 +30,10 @@ export function renderTask(container,topic,index){
   if(run){
     const help=document.createElement('details');
     help.innerHTML='<summary>Tool missing?</summary>';
-    help.append(c?'Install GCC with your system package manager or MSYS2 on Windows. Reopen your terminal and repeat the version check.':
+    const advice=document.createElement('div');
+    lessonText(advice,c?'Install GCC with your system package manager or MSYS2 on Windows. Reopen your terminal and repeat the version check.':
       'Install Python 3 from python.org or your system package manager. Reopen your terminal and try the launcher again.');
+    help.append(advice);
     guide.append(help);
   }
 }

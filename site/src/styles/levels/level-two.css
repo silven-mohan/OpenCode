@@ -59,10 +59,7 @@ dialog.assignment{width:min(92vw,36rem);max-height:92svh}
   .level-two .snapshots [role=group]{order:2}
   .snapshots button{min-height:36px;width:44px}
   .level-two .sample-icon{display:none}
-  .level-two .git-flow,.assignment .git-flow{grid-template-columns:1fr;gap:20px;padding:10px}
-  .git-flow b{padding:5px 2px}
-  .git-flow li span{top:-20px;left:50%;width:auto;transform:translateX(-50%);line-height:20px;padding-left:14px}
-  .git-flow li span:after{position:absolute;left:0;top:4px;width:8px;height:12px;clip-path:polygon(40% 0,60% 0,60% 64%,100% 64%,50% 100%,0 64%,40% 64%)}
+
   .assignment .kicker{font-size:.9rem;gap:8px}
   .assignment .kicker img{width:35px}
   .assignment .btn{padding-inline:14px}
@@ -97,4 +94,18 @@ dialog.assignment{width:min(92vw,36rem);max-height:92svh}
   .level-two .speech{font-size:1rem;padding:19px}
   .level-two .page-count{top:20px;right:20px}
   .level-two .conversation{bottom:19%}
+}
+
+.follow[data-topic=journey]{container-type:inline-size}
+@container (max-width:30rem){
+  .follow .git-flow{grid-template-columns:1fr;gap:0;margin:.6em 0 0}
+  .follow .git-flow b{height:auto;padding:5px}
+  .follow .git-flow li span{
+    position:static;transform:none;width:auto;display:flex;align-items:center;
+    justify-content:center;gap:.4em;line-height:1.65rem
+  }
+  .follow .git-flow li span:after{
+    order:-1;margin:0;width:9px;height:14px;
+    clip-path:polygon(40% 0,60% 0,60% 64%,100% 64%,50% 100%,0 64%,40% 64%)
+  }
 }
